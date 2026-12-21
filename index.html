@@ -3,260 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>掌心里的 365 天 · 3D 第一人称星穹诗篇</title>
+<title>山海与星河 · Xx &amp; Gloria 3D 第一人称周年诗篇</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
-    --gold: #f8dda0;
-    --gold-dim: rgba(248, 221, 160, 0.28);
+    --gold: #f8dda4;
+    --gold-soft: rgba(248, 221, 164, 0.28);
     --cyan: #8ceeff;
-    --rose: #ffbfd8;
-    --text: #fbf7ef;
-    --muted: rgba(251, 247, 239, 0.72);
+    --text: #faf7f0;
+    --muted: rgba(250, 247, 240, 0.72);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: #060913; color: var(--text);
+    background: #040710; color: var(--text);
     font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   }
-  #glWrap { position: fixed; inset: 0; z-index: 1; cursor: none; }
-  #glWrap canvas { display: block; width: 100%; height: 100%; }
+  #stage { position: fixed; inset: 0; z-index: 1; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
 
-  /* Subtle Cinema Vignette */
+  /* Subtle Cinema Letterbox Vignette */
   .vignette {
-    position: fixed; inset: 0; z-index: 5; pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(4, 7, 16, 0.62) 100%);
+    position: fixed; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(2, 5, 12, 0.58) 100%);
   }
 
   /* Opening Curtain */
   #curtain {
     position: fixed; inset: 0; z-index: 50;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 42%, rgba(22, 30, 56, 0.72), rgba(5, 8, 18, 0.94));
-    backdrop-filter: blur(12px);
+    background: radial-gradient(circle at 50% 45%, rgba(16, 24, 48, 0.56), rgba(4, 7, 16, 0.92));
+    backdrop-filter: blur(10px);
     padding: 24px; text-align: center;
-    transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s ease;
+    transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.2s ease;
   }
   #curtain.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .eyebrow {
     font-size: 11px; letter-spacing: 4px; color: var(--gold);
-    border: 1px solid var(--gold-dim); background: rgba(248, 221, 160, 0.08);
+    border: 1px solid var(--gold-soft); background: rgba(248, 221, 164, 0.08);
     padding: 6px 18px; border-radius: 999px; margin-bottom: 18px;
   }
   .hero-title {
-    font-size: clamp(32px, 6vw, 58px); font-weight: 700; letter-spacing: 5px;
-    background: linear-gradient(125deg, #fffaf0 0%, #f8dda0 48%, #9beeff 100%);
+    font-size: clamp(32px, 6vw, 60px); font-weight: 700; letter-spacing: 6px;
+    background: linear-gradient(125deg, #fffdf7 0%, #f8dda4 50%, #9ceeff 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     margin-bottom: 14px;
-    text-shadow: 0 12px 40px rgba(248, 221, 160, 0.18);
   }
-  .hero-sub {
-    max-width: 540px; font-size: 14px; line-height: 1.9; color: var(--muted);
+  .hero-desc {
+    max-width: 560px; font-size: 14px; line-height: 1.9; color: var(--muted);
     margin-bottom: 30px; letter-spacing: 0.6px;
   }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
   .btn-gold {
-    background: linear-gradient(135deg, #fbe4ad, #e2a54b);
+    background: linear-gradient(135deg, #fbe4ad, #e0a146);
     color: #191105; font-weight: 700; font-size: 15px; letter-spacing: 1.2px;
     border: none; border-radius: 999px; padding: 14px 36px; cursor: pointer;
-    box-shadow: 0 10px 34px rgba(248, 221, 160, 0.36);
+    box-shadow: 0 10px 34px rgba(248, 221, 164, 0.34);
     transition: transform 0.22s ease, box-shadow 0.22s ease;
   }
-  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(248, 221, 160, 0.54); }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(248, 221, 164, 0.52); }
   .btn-ghost {
     background: rgba(255, 255, 255, 0.06); color: var(--text);
     border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px;
-    padding: 13px 26px; font-size: 14px; cursor: pointer;
+    padding: 13px 24px; font-size: 14px; cursor: pointer;
     transition: all 0.22s ease;
   }
   .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--cyan); }
 
-  /* Minimal Floating Cinema HUD */
+  /* Minimal Unobtrusive HUD */
   .hud {
     position: fixed; inset: 0; z-index: 20; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between;
     padding: 18px 22px 22px;
   }
   .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .chapter-nav {
+  .nav-rail {
     pointer-events: auto; display: flex; align-items: center; gap: 4px;
-    background: rgba(8, 12, 24, 0.52);
+    background: rgba(6, 10, 22, 0.48);
     border: 1px solid rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(14px);
     padding: 5px 8px; border-radius: 999px;
   }
-  .chap-btn {
+  .nav-btn {
     background: transparent; border: none; color: var(--muted);
-    font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
-    transition: all 0.28s ease; letter-spacing: 0.6px;
+    font-size: 12px; padding: 5px 13px; border-radius: 999px; cursor: pointer;
+    transition: all 0.25s ease; letter-spacing: 0.6px;
   }
-  .chap-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
-  .chap-btn.active {
-    background: linear-gradient(135deg, #fbe4ad, #e2a54b);
+  .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #fbe4ad, #e0a146);
     color: #191105; font-weight: 600;
   }
 
-  .hud-tools { pointer-events: auto; display: flex; align-items: center; gap: 8px; }
+  .hud-right { pointer-events: auto; display: flex; align-items: center; gap: 8px; }
   .chip {
-    background: rgba(8, 12, 24, 0.54); color: var(--text);
+    background: rgba(6, 10, 22, 0.52); color: var(--text);
     border: 1px solid rgba(255, 255, 255, 0.14);
     backdrop-filter: blur(14px); border-radius: 999px;
     padding: 7px 14px; font-size: 12px; cursor: pointer;
     transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 5px;
   }
-  .chip:hover { border-color: var(--gold); background: rgba(248, 221, 160, 0.15); }
+  .chip:hover { border-color: var(--gold); background: rgba(248, 221, 164, 0.15); }
   .chip.active { border-color: var(--cyan); background: rgba(140, 238, 255, 0.18); color: #e8fcff; }
 
   .hud-bottom {
     display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
   }
-  .goal-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(8, 12, 24, 0.56);
-    border: 1px solid rgba(248, 221, 160, 0.28);
+  .progress-wrap {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(6, 10, 22, 0.5);
+    border: 1px solid rgba(248, 221, 164, 0.25);
     backdrop-filter: blur(12px);
-    padding: 6px 18px; border-radius: 999px;
+    padding: 6px 16px; border-radius: 999px;
     font-size: 12px; color: var(--gold); letter-spacing: 0.8px;
+  }
+  .bar-track {
+    width: 96px; height: 4px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #9ceeff, #f8dda4);
+    border-radius: 999px; transition: width 0.2s ease;
   }
   .poetry {
     max-width: 700px; font-size: clamp(14px, 2vw, 18px); line-height: 1.75;
-    color: #fffaf0; letter-spacing: 1.2px;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+    color: #fffdf8; letter-spacing: 1.4px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.88);
     transition: opacity 0.45s ease, transform 0.45s ease;
     min-height: 28px;
   }
   .poetry.fading { opacity: 0; transform: translateY(4px); }
-  .hint-line {
+  .hint {
     font-size: 11px; color: rgba(255, 255, 255, 0.56); letter-spacing: 0.8px;
-    text-shadow: 0 1px 8px rgba(0,0,0,0.85);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
   }
-  .fly-next-btn {
+  .next-btn {
     pointer-events: auto; display: none;
-    background: linear-gradient(135deg, #fbe4ad, #e2a54b);
+    background: linear-gradient(135deg, #fbe4ad, #e0a146);
     color: #191105; border: none; border-radius: 999px;
     padding: 10px 28px; font-size: 14px; font-weight: 700; letter-spacing: 1px;
-    cursor: pointer; box-shadow: 0 8px 30px rgba(248, 221, 160, 0.44);
-    animation: breathe 2.2s ease-in-out infinite;
+    cursor: pointer; box-shadow: 0 8px 30px rgba(248, 221, 164, 0.42);
+    animation: pulse 2.2s ease-in-out infinite;
   }
-  .fly-next-btn.show { display: inline-flex; align-items: center; gap: 6px; }
-  @keyframes breathe {
-    0%, 100% { transform: scale(1); box-shadow: 0 8px 26px rgba(248, 221, 160, 0.36); }
-    50% { transform: scale(1.04); box-shadow: 0 12px 36px rgba(248, 221, 160, 0.62); }
+  .next-btn.show { display: inline-flex; align-items: center; gap: 6px; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
   }
 
-  /* Camera PiP */
+  /* Camera PiP (Invisible gesture input — no floating hand on 3D canvas!) */
   #camPip {
-    position: fixed; bottom: 92px; right: 20px; z-index: 30;
-    width: 140px; height: 105px; border-radius: 14px; overflow: hidden;
-    border: 1px solid rgba(140, 238, 255, 0.45); background: #070b16;
-    display: none; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    position: fixed; bottom: 88px; right: 20px; z-index: 30;
+    width: 132px; height: 99px; border-radius: 14px; overflow: hidden;
+    border: 1px solid rgba(140, 238, 255, 0.42); background: #060a16;
+    display: none; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
   }
   #camPip.active { display: block; }
-  #camVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0.82; }
-  #camStatus {
+  #camVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0.8; }
+  #camTag {
     position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
-    font-size: 10px; color: var(--cyan); background: rgba(7, 11, 22, 0.86);
+    font-size: 10px; color: var(--cyan); background: rgba(6, 10, 22, 0.86);
     padding: 2px 8px; border-radius: 999px; white-space: nowrap;
   }
 
-  /* Wax-Sealed Anniversary Letter Modal */
+  /* Smooth Dissolve Veil between Distinct Realistic Worlds */
+  #veil {
+    position: fixed; inset: 0; z-index: 40; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 240, 210, 0.14), rgba(4, 7, 16, 0.96));
+    opacity: 0; transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #veil.active { opacity: 1; }
+
+  /* Anniversary Letter Modal */
   #letterModal {
     position: fixed; inset: 0; z-index: 60;
-    background: rgba(5, 8, 18, 0.78); backdrop-filter: blur(14px);
+    background: rgba(4, 7, 16, 0.78); backdrop-filter: blur(14px);
     display: none; align-items: center; justify-content: center; padding: 20px;
   }
   #letterModal.open { display: flex; }
-  .letter-box {
+  .letter-card {
     width: min(640px, 95vw); max-height: 88vh; overflow-y: auto;
-    background: linear-gradient(155deg, rgba(26, 22, 34, 0.96), rgba(12, 16, 30, 0.98));
-    border: 1px solid rgba(248, 221, 160, 0.4);
+    background: linear-gradient(155deg, rgba(24, 20, 32, 0.96), rgba(10, 14, 28, 0.98));
+    border: 1px solid rgba(248, 221, 164, 0.38);
     border-radius: 22px; padding: 30px 32px;
     box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
-    line-height: 1.95; color: #fbf3e4;
+    line-height: 1.95; color: #fbf4e6;
   }
   .letter-tag {
     display: inline-block; font-size: 11px; letter-spacing: 2.5px; color: var(--gold);
-    border: 1px solid var(--gold-dim); padding: 4px 14px; border-radius: 999px;
-    margin-bottom: 14px;
+    border: 1px solid var(--gold-soft); padding: 4px 14px; border-radius: 999px; margin-bottom: 14px;
   }
-  .letter-box h2 { font-size: 24px; color: var(--gold); margin-bottom: 14px; }
-  .letter-box p { font-size: 14px; color: rgba(251, 243, 228, 0.9); margin-bottom: 12px; }
+  .letter-card h2 { font-size: 24px; color: var(--gold); margin-bottom: 14px; }
+  .letter-card p { font-size: 14px; color: rgba(251, 244, 230, 0.9); margin-bottom: 12px; }
   .city-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
   .city-chip {
     font-size: 11px; padding: 3px 10px; border-radius: 999px;
-    background: rgba(248, 221, 160, 0.12); border: 1px solid rgba(248, 221, 160, 0.28);
+    background: rgba(248, 221, 164, 0.12); border: 1px solid rgba(248, 221, 164, 0.28);
     color: var(--gold);
   }
-  .letter-footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  .letter-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 
   @media (max-width: 720px) {
     .hud { padding: 12px 12px 14px; }
-    .chap-btn { font-size: 11px; padding: 4px 8px; }
+    .nav-btn { font-size: 11px; padding: 4px 8px; }
     .chip { font-size: 11px; padding: 6px 10px; }
   }
 </style>
 </head>
 <body>
 
-<div id="glWrap"></div>
+<div id="stage"></div>
 <div class="vignette"></div>
+<div id="veil"></div>
 
-<!-- Opening Title Curtain -->
+<!-- Opening Title Screen -->
 <div id="curtain">
-  <div class="eyebrow">3D FIRST-PERSON INTERACTIVE POEM · XX &amp; GLORIA</div>
-  <h1 class="hero-title">掌心里的 365 天</h1>
-  <p class="hero-sub">
-    以第一人称走进一座连续延展的 3D 浪漫世界——伸出你的手，穿过暮色河谷捧起萤火，在翠谷瀑布下亲手折射水雾彩虹并铺就星光石桥，在夏日银河镜湖边打水漂、托起孔明灯，最后穿越金色云海，护送承载 15 座城市、11,053 公里记忆的纸飞机。
+  <div class="eyebrow">REAL-TIME 3D GLSL CINEMA · XX &amp; GLORIA · 365 DAYS</div>
+  <h1 class="hero-title">山海与星河</h1>
+  <p class="hero-desc">
+    没有冗余界面，也没有挡住视线的图标。以纯粹的第一人称视角，凭直觉拨开泰山拂晓的云海唤起日出、轻抚阿那亚海岸激起蓝眼泪潮汐、在山城夜幕下点亮万家灯火并连结十五城星轨，最后在初雪与极光下拆开一周年信笺。
   </p>
-  <div class="hero-actions">
-    <button class="btn-gold" id="btnStart">伸出手，走进 3D 世界</button>
-    <button class="btn-ghost" id="btnStartCam">✋ 开启摄像头手势进入</button>
+  <div class="hero-btns">
+    <button class="btn-gold" id="btnStart">踏入第一境 · 拂晓云海</button>
+    <button class="btn-ghost" id="btnStartCam">✋ 开启无感手势隔空操控</button>
   </div>
 </div>
 
 <!-- Minimal Cinema HUD -->
 <div class="hud">
   <div class="hud-top">
-    <div class="chapter-nav">
-      <button class="chap-btn active" data-act="0">Ⅰ 暮色萤火</button>
-      <button class="chap-btn" data-act="1">Ⅱ 瀑布星桥</button>
-      <button class="chap-btn" data-act="2">Ⅲ 银河明灯</button>
-      <button class="chap-btn" data-act="3">Ⅳ 暮光纸鸢</button>
+    <div class="nav-rail">
+      <button class="nav-btn active" data-act="0">Ⅰ 拂晓云海</button>
+      <button class="nav-btn" data-act="1">Ⅱ 蓝眼泪潮汐</button>
+      <button class="nav-btn" data-act="2">Ⅲ 万家灯火</button>
+      <button class="nav-btn" data-act="3">Ⅳ 初雪极光</button>
     </div>
-    <div class="hud-tools">
-      <button class="chip" id="btnCam">✋ 摄像头手势</button>
+    <div class="hud-right">
+      <button class="chip" id="btnCam">✋ 隔空手势</button>
       <button class="chip" id="btnAudio">🔊 音乐</button>
       <button class="chip" id="btnLetter">💌 一周年信笺</button>
     </div>
   </div>
 
   <div class="hud-bottom">
-    <div class="goal-pill" id="goalPill">✦ 伸手捧起 5 只暮色萤火放进右侧星光玻璃瓶 (0/5)</div>
-    <div class="poetry" id="poetryLine">暮色漫过河谷，你的手正停在微风里——轻轻靠近发光的萤火吧。</div>
-    <button class="fly-next-btn" id="btnFlyNext">乘风飞往下一境 ✦</button>
-    <div class="hint-line" id="hintLine">第一人称 3D 交互：移动鼠标/手指控制 3D 光手 · 按住左键或摄像头捏合抓取/托举</div>
+    <div class="progress-wrap">
+      <span id="goalText">向上轻滑或抬手，拨开云海唤起新年日出</span>
+      <div class="bar-track"><div class="bar-fill" id="goalBar"></div></div>
+    </div>
+    <div class="poetry" id="poetryLine">2026 年 1 月 1 日，泰山之巅的风还带着微凉——向上抬起视线，把太阳从云海里托出来吧。</div>
+    <button class="next-btn" id="btnNext">前往下一境 ✦</button>
+    <div class="hint" id="hintLine">凭直觉移动或拖拽画面即可与天地互动 · 无需任何复杂按键</div>
   </div>
 </div>
 
 <!-- Camera PiP -->
 <div id="camPip">
   <video id="camVideo" playsinline autoplay muted></video>
-  <div id="camStatus">准备手势识别...</div>
+  <div id="camTag">手势感应中</div>
 </div>
 
-<!-- Keepsake Letter Modal -->
+<!-- Keepsake Anniversary Letter -->
 <div id="letterModal">
-  <div class="letter-box">
-    <div class="letter-tag">2025.12.25 — 2026.12.25 · 11,053 KM</div>
-    <h2>致掌心里的这一年 · Xx &amp; Gloria</h2>
-    <p>从天津海河跨年倒数的晚风开始，这一年你们一共走过了 10 个省份、15 座城市、11,053 公里。每一次伸手相握的温度，都像此刻掌心里亮起的萤火、瀑布下的彩虹与银河中的孔明灯一样真实。</p>
+  <div class="letter-card">
+    <div class="letter-tag">2025.12.25 — 2026.12.25 · 15 CITIES · 11,053 KM</div>
+    <h2>致山海与星河里的这一年 · Xx &amp; Gloria</h2>
+    <p>这一年里，我们从天津海河跨年倒数的晚风出发，在泰山之巅看过新年第一轮日出，在阿那亚与都江堰遇见过会发光的海岸与蓝眼泪，也在西江千户苗寨和重庆的夜色里数过漫山遍野的万家灯火。</p>
     <div class="city-chips" id="cityChips"></div>
-    <p>山海辽阔，星河长明。愿往后的每一个 365 天，不管镜头推向哪一片风景，只要伸出手，就能触碰到彼此的心跳。</p>
-    <p style="color:var(--gold);text-align:right;font-weight:600;">—— 2026.12.25 · 致一周年快乐的我们</p>
-    <div class="letter-footer">
-      <button class="btn-ghost" id="btnReplay">从第一境重新飞越</button>
-      <button class="btn-gold" id="btnCloseLetter" style="padding:10px 26px;font-size:14px;">留在金色云海</button>
+    <p>10 个省份、15 座城市、11,053 公里。愿下一个 365 天，我们依然一起去看最辽阔的山海、最温柔的潮汐，和只属于两个人的极光。</p>
+    <p style="color:var(--gold);text-align:right;font-weight:600;">—— 2026.12.25 · 一周年快乐</p>
+    <div class="letter-actions">
+      <button class="btn-ghost" id="btnReplay">从拂晓云海重游</button>
+      <button class="btn-gold" id="btnCloseLetter" style="padding:10px 26px;font-size:14px;">留在初雪极光</button>
     </div>
   </div>
 </div>
@@ -269,8 +285,8 @@
   const CITIES = [
     { name: "天津", date: "2025.12.31", line: "跨年倒数的海河晚风，故事在这里启程" },
     { name: "泰安", date: "2026.01.01", line: "泰山之巅的新年晨光，并肩迎接第一轮日出" },
-    { name: "长沙", date: "2026.02.25", line: "橘子洲头与烟火小吃，热气腾腾的湘江夜" },
-    { name: "南昌", date: "2026.02.27", line: "赣江畔的落日余晖，晚霞落进彼此眼眸" },
+    { name: "长沙", date: "2026.02.25", line: "橘子洲头与烟火小吃，湘江边热气腾腾的夜" },
+    { name: "南昌", date: "2026.02.27", line: "赣江畔的落日余晖，晚霞落进眼眸" },
     { name: "秦皇岛", date: "2026.05.30", line: "初夏阿那亚的蔚蓝海岸，海风轻拂礼堂" },
     { name: "铜仁", date: "2026.07.03", line: "梵净山云海绿野仙踪，像走进天空之城" },
     { name: "西江千户苗寨", date: "2026.07.04", line: "万家灯火与苗疆星河，满山灯海亮成银河" },
@@ -284,21 +300,21 @@
     { name: "广州", date: "2026.11.24", line: "珠江晚风与暖冬早茶，一周年前的温柔序章" }
   ];
 
-  const chipsWrap = document.getElementById('cityChips');
+  const chipsEl = document.getElementById('cityChips');
   CITIES.forEach(c => {
     const s = document.createElement('span');
     s.className = 'city-chip';
     s.textContent = `${c.name} · ${c.date}`;
-    chipsWrap.appendChild(s);
+    chipsEl.appendChild(s);
   });
 
-  // ==================== 2. SYNTHESIZED POETIC AUDIO ENGINE ====================
-  const AudioFX = {
-    ctx: null, muted: false, bgmTimer: null, ci: 0,
+  // ==================== 2. SYNTHESIZED CINEMATIC AMBIENT AUDIO ====================
+  const Sound = {
+    ctx: null, muted: false, timer: null, ci: 0,
     chords: [
       [261.63, 329.63, 392.00, 493.88],
       [220.00, 261.63, 329.63, 392.00],
-      [174.61, 220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63, 349.23],
       [196.00, 246.94, 293.66, 392.00]
     ],
     init() {
@@ -306,686 +322,749 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
-      this.startBGM();
+      this.startAmbient();
     },
-    play(freq, dur = 0.5, type = 'sine', vol = 0.055, slide = 1) {
+    tone(freq, dur = 0.7, type = 'sine', vol = 0.045, slide = 1) {
       if (this.muted || !this.ctx) return;
       try {
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const g = this.ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
         if (slide !== 1) osc.frequency.exponentialRampToValueAtTime(freq * slide, now + dur);
-        gain.gain.setValueAtTime(0.0008, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0006, now + dur);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + dur + 0.05);
+        g.gain.setValueAtTime(0.0008, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.06);
       } catch (e) {}
     },
-    chime(n = 0) {
+    chime(i = 0) {
       const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.5];
-      this.play(notes[n % notes.length], 0.65, 'triangle', 0.065);
+      this.tone(notes[i % notes.length], 0.85, 'triangle', 0.05);
     },
-    water() { this.play(340 + Math.random() * 180, 0.3, 'sine', 0.04, 1.35); },
-    swoosh() { this.play(220, 0.9, 'sine', 0.045, 1.8); },
-    fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.play(f, 0.9, 'triangle', 0.06), i * 110)); },
-    startBGM() {
-      if (this.bgmTimer) clearInterval(this.bgmTimer);
-      this.bgmTimer = setInterval(() => {
-        if (this.muted || !this.ctx || !app.started) return;
-        const c = this.chords[this.ci % this.chords.length];
-        c.forEach((f, i) => setTimeout(() => this.play(f, 2.4, 'sine', 0.017), i * 260));
+    swell() { [329.63, 440, 523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => this.tone(f, 1.4, 'sine', 0.04), i * 130)); },
+    startAmbient() {
+      if (this.timer) clearInterval(this.timer);
+      this.timer = setInterval(() => {
+        if (this.muted || !this.ctx || !state.started) return;
+        const ch = this.chords[this.ci % this.chords.length];
+        ch.forEach((f, i) => setTimeout(() => this.tone(f, 2.8, 'sine', 0.015), i * 280));
         this.ci++;
-      }, 3600);
+      }, 4200);
     }
   };
 
-  // ==================== 3. PROCEDURAL SOFT GLOW TEXTURE GENERATOR ====================
-  function makeGlowTexture(innerColor, midColor, outerColor) {
+  // ==================== 3. SHARED GLSL NOISE LIBRARY ====================
+  const GLSL_NOISE = `
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash21(i + vec2(0.0, 0.0)), hash21(i + vec2(1.0, 0.0)), u.x),
+        mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+      for (int i = 0; i < 5; i++) {
+        v += a * noise(p);
+        p = rot * p * 2.03;
+        a *= 0.5;
+      }
+      return v;
+    }
+  `;
+
+  function makeSoftCircleTex() {
     const c = document.createElement('canvas');
-    c.width = 128; c.height = 128;
+    c.width = 64; c.height = 64;
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
-    grad.addColorStop(0, innerColor);
-    grad.addColorStop(0.35, midColor);
-    grad.addColorStop(1, outerColor);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
-    const tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
+    const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.32, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    t.needsUpdate = true;
+    return t;
   }
+  const SOFT_TEX = makeSoftCircleTex();
 
-  const TEX_GOLD_GLOW = makeGlowTexture('rgba(255,252,230,1)', 'rgba(255,215,120,0.55)', 'rgba(255,180,80,0)');
-  const TEX_CYAN_GLOW = makeGlowTexture('rgba(235,252,255,1)', 'rgba(120,225,255,0.48)', 'rgba(80,180,255,0)');
-  const TEX_ROSE_GLOW = makeGlowTexture('rgba(255,245,250,1)', 'rgba(255,175,210,0.5)', 'rgba(255,130,180,0)');
-  const TEX_CLOUD     = makeGlowTexture('rgba(255,232,200,0.65)', 'rgba(255,185,140,0.28)', 'rgba(255,150,110,0)');
-
-  // ==================== 4. THREE.JS SCENE, CAMERA & CONTINUOUS SKY ====================
-  const wrap = document.getElementById('glWrap');
+  // ==================== 4. THREE.JS RENDERER & CAMERA ====================
+  const stage = document.getElementById('stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  wrap.appendChild(renderer.domElement);
+  renderer.toneMappingExposure = 1.12;
+  stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x161b33, 0.014);
+  const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 600);
+  camera.position.set(0, 8.5, 22);
 
-  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 500);
-  camera.position.set(0, 3.6, 12);
-
-  // Smooth Sky Dome Shader (morphs seamlessly across Twilight -> Canyon Mist -> Milky Way -> Golden Sunset!)
-  const skyUniforms = {
-    uTopColor:    { value: new THREE.Color(0x141b3d) },
-    uMidColor:    { value: new THREE.Color(0x4b3b6b) },
-    uHorizonColor:{ value: new THREE.Color(0xe6957a) },
-    uTime:        { value: 0 }
+  // ==================== 5. STATE ====================
+  const state = {
+    started: false,
+    act: 0,
+    switching: false,
+    pointer: { x: 0.5, y: 0.55, tx: 0.5, ty: 0.55, vx: 0, vy: 0, down: false, camActive: false },
+    // Act 0: Dawn Sunrise over Mountain Cloud Sea
+    sunProg: 0.08, // 0..1
+    act0Done: false,
+    // Act 1: Bioluminescent Ocean Tide
+    tideEnergy: 0, // 0..1
+    act1Done: false,
+    // Act 2: Ten Thousand Valley Lights + 15-City Constellation
+    villageLit: 0, // 0..1
+    act2Done: false,
+    // Act 3: Winter Snowfall & Interactive Aurora Borealis
+    auroraBloom: 0, // 0..1
+    act3Done: false
   };
-  const skyMat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    uniforms: skyUniforms,
+
+  // ==================== 6. REALISTIC RAYLEIGH/MIE ATMOSPHERIC SKY + MILKY WAY SHADER ====================
+  const skyUniforms = {
+    uTime: { value: 0 },
+    uTopColor: { value: new THREE.Color(0x091026) },
+    uHorizonColor: { value: new THREE.Color(0x2a2648) },
+    uSunDir: { value: new THREE.Vector3(0.0, 0.02, -1.0).normalize() },
+    uSunColor: { value: new THREE.Color(0xffb46b) },
+    uSunIntensity: { value: 0.3 },
+    uStarVisibility: { value: 0.9 }
+  };
+
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(420, 48, 32),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uTopColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform float uSunIntensity;
+        uniform float uStarVisibility;
+        varying vec3 vDir;
+        ${GLSL_NOISE}
+        void main() {
+          vec3 d = normalize(vDir);
+          float h = clamp(d.y, 0.0, 1.0);
+          vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.55));
+
+          // Mie Solar Scattering & Crisp Solar Disk
+          float sunAmt = max(dot(d, normalize(uSunDir)), 0.0);
+          col += uSunColor * pow(sunAmt, 6.0) * 0.45 * uSunIntensity;
+          col += vec3(1.0, 0.94, 0.82) * pow(sunAmt, 96.0) * 1.4 * uSunIntensity;
+          col += vec3(1.0, 0.98, 0.92) * smoothstep(0.9982, 0.9994, sunAmt) * 2.2 * uSunIntensity;
+
+          // Deep-Space Stars & Volumetric Milky Way Dust Band
+          if (uStarVisibility > 0.01 && d.y > 0.01) {
+            vec2 uv = d.xz / (d.y + 0.35);
+            // Milky Way diagonal galactic band
+            float band = exp(-pow((d.x * 0.72 + d.z * 0.35 + d.y * 0.45 - 0.18) * 3.2, 2.0));
+            float dust = fbm(uv * 2.6 + vec2(0.0, uTime * 0.005));
+            float rift = smoothstep(0.42, 0.72, fbm(uv * 5.2 + 3.1));
+            vec3 mwCol = mix(vec3(0.28, 0.44, 0.78), vec3(0.85, 0.68, 0.55), dust);
+            col += mwCol * band * dust * (1.0 - rift * 0.65) * 0.55 * uStarVisibility * smoothstep(0.02, 0.25, d.y);
+
+            // Crisp twinkling stars
+            vec2 sg = floor(uv * 85.0);
+            vec2 sf = fract(uv * 85.0) - 0.5;
+            float r = hash21(sg);
+            if (r > 0.965) {
+              float tw = 0.6 + 0.4 * sin(uTime * (2.0 + r * 6.0) + r * 50.0);
+              float st = smoothstep(0.18, 0.02, length(sf)) * tw;
+              col += vec3(0.95, 0.97, 1.0) * st * uStarVisibility * smoothstep(0.02, 0.2, d.y);
+            }
+          }
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    })
+  );
+  scene.add(skyDome);
+
+  // ==================== 7. ACT 0: PHOTOREALISTIC MOUNTAIN RANGE & VOLUMETRIC CLOUD SEA ====================
+  const gAct0 = new THREE.Group();
+  scene.add(gAct0);
+
+  // High-Resolution Procedural FBM Alpine Mountain Terrain (140x140 vertices, smooth normals, tri-planar lighting!)
+  const terrainUniforms = {
+    uSunDir: skyUniforms.uSunDir,
+    uSunColor: skyUniforms.uSunColor,
+    uSunIntensity: skyUniforms.uSunIntensity,
+    uFogColor: skyUniforms.uHorizonColor,
+    uMode: { value: 0.0 } // 0 = Dawn Alpine Mountains, 1 = Night Valley with 10,000 Warm Lights
+  };
+
+  function buildFBMHeight(x, z) {
+    // Multi-octave trigonometric + smooth ridge FBM in JS matching realistic mountain ridges
+    let h = 0, amp = 14, freq = 0.022;
+    for (let i = 0; i < 4; i++) {
+      const n = Math.sin(x * freq + i * 1.7) * Math.cos(z * freq - i * 1.3)
+              + Math.sin((x * 0.7 + z * 0.7) * freq * 1.4) * 0.5;
+      h += Math.abs(n) * amp;
+      amp *= 0.46; freq *= 2.15;
+    }
+    // Carve a dramatic central valley corridor for first-person visual depth!
+    const corridor = Math.min(1.0, Math.pow(Math.abs(x) / 36.0, 1.6));
+    const farRise = Math.max(0.0, (-z - 30.0) * 0.12);
+    return h * (0.28 + corridor * 0.85) + farRise - 6.0;
+  }
+
+  const mGeo = new THREE.PlaneGeometry(240, 220, 140, 140);
+  mGeo.rotateX(-Math.PI / 2);
+  const mp = mGeo.attributes.position;
+  for (let i = 0; i < mp.count; i++) {
+    const x = mp.getX(i), z = mp.getZ(i);
+    mp.setY(i, buildFBMHeight(x, z));
+  }
+  mGeo.computeVertexNormals();
+
+  const mountainMat = new THREE.ShaderMaterial({
+    uniforms: terrainUniforms,
     vertexShader: `
       varying vec3 vWorldPos;
+      varying vec3 vNormal;
       void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform float uSunIntensity;
+      uniform vec3 uFogColor;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      ${GLSL_NOISE}
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 L = normalize(uSunDir);
+        float diff = max(dot(N, L), 0.0);
+        float slope = 1.0 - clamp(N.y, 0.0, 1.0);
+        float detail = fbm(vWorldPos.xz * 0.14);
+
+        // Realistic rock, alpine forest & sunlit snow ridge shading
+        vec3 rock = mix(vec3(0.10, 0.12, 0.18), vec3(0.24, 0.22, 0.25), detail);
+        vec3 forest = mix(vec3(0.05, 0.09, 0.10), vec3(0.11, 0.16, 0.14), detail);
+        vec3 snow = vec3(0.86, 0.88, 0.94);
+
+        vec3 albedo = mix(forest, rock, smoothstep(0.25, 0.55, slope));
+        albedo = mix(albedo, snow, smoothstep(11.0, 19.0, vWorldPos.y + detail * 4.0) * (1.0 - slope * 0.7));
+
+        vec3 ambient = uFogColor * 0.35;
+        vec3 sunLit = uSunColor * diff * (0.45 + 1.45 * uSunIntensity);
+        // Warm golden rim light along mountain ridges
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * max(dot(-V, L), 0.0);
+        vec3 col = albedo * (ambient + sunLit) + uSunColor * rim * 0.55 * uSunIntensity;
+
+        // Exponential atmospheric aerial perspective haze
+        float dist = length(cameraPosition - vWorldPos);
+        float fogAmt = 1.0 - exp(-pow(dist * 0.0085, 1.6));
+        col = mix(col, uFogColor, clamp(fogAmt, 0.0, 0.94));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const mountainMesh = new THREE.Mesh(mGeo, mountainMat);
+  mountainMesh.position.set(0, -4, -65);
+  gAct0.add(mountainMesh);
+
+  // Volumetric-Feel Multi-Layer GLSL Cloud Sea flowing through the valley!
+  const cloudUniforms = {
+    uTime: { value: 0 },
+    uSunColor: skyUniforms.uSunColor,
+    uSunIntensity: skyUniforms.uSunIntensity,
+    uFogColor: skyUniforms.uHorizonColor,
+    uParting: { value: 0.0 }
+  };
+  const cloudMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: cloudUniforms,
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
         vec4 wp = modelMatrix * vec4(position, 1.0);
         vWorldPos = wp.xyz;
         gl_Position = projectionMatrix * viewMatrix * wp;
       }
     `,
     fragmentShader: `
-      uniform vec3 uTopColor;
-      uniform vec3 uMidColor;
-      uniform vec3 uHorizonColor;
+      uniform float uTime;
+      uniform vec3 uSunColor;
+      uniform float uSunIntensity;
+      uniform vec3 uFogColor;
+      uniform float uParting;
+      varying vec2 vUv;
       varying vec3 vWorldPos;
+      ${GLSL_NOISE}
       void main() {
-        vec3 dir = normalize(vWorldPos);
-        float h = clamp(dir.y, -0.15, 1.0);
-        vec3 col = mix(uHorizonColor, uMidColor, smoothstep(-0.05, 0.28, h));
-        col = mix(col, uTopColor, smoothstep(0.24, 0.78, h));
+        vec2 p = vWorldPos.xz * 0.032 + vec2(uTime * 0.03, uTime * 0.015);
+        float n1 = fbm(p);
+        float n2 = fbm(p * 2.1 - vec2(uTime * 0.04, 0.0));
+        float density = smoothstep(0.34 + uParting * 0.14, 0.78, n1 * 0.72 + n2 * 0.35);
+
+        // Soft circular horizon falloff
+        float edge = smoothstep(0.5, 0.18, length(vUv - 0.5));
+        float alpha = density * edge * 0.86;
+        if (alpha < 0.01) discard;
+
+        // Backlit golden cloud scattering
+        vec3 baseCol = mix(uFogColor * 0.65, vec3(0.98, 0.86, 0.76), smoothstep(0.3, 0.85, n2));
+        vec3 litCol = mix(baseCol, uSunColor * 1.15, 0.35 + uSunIntensity * 0.5);
+        gl_FragColor = vec4(litCol, alpha);
+      }
+    `
+  });
+  for (let i = 0; i < 3; i++) {
+    const cm = new THREE.Mesh(new THREE.PlaneGeometry(240, 220), cloudMat);
+    cm.rotation.x = -Math.PI / 2;
+    cm.position.set(0, 1.2 + i * 1.35, -62);
+    gAct0.add(cm);
+  }
+
+  // ==================== 8. ACT 1: PHOTOREALISTIC GERSTNER OCEAN & BIOLUMINESCENT BLUE TEARS ====================
+  const gAct1 = new THREE.Group();
+  gAct1.visible = false;
+  scene.add(gAct1);
+
+  const oceanUniforms = {
+    uTime: { value: 0 },
+    uPointer: { value: new THREE.Vector2(0.0, -16.0) },
+    uTideGlow: { value: 0.15 },
+    uSkyTop: skyUniforms.uTopColor,
+    uSkyHorizon: skyUniforms.uHorizonColor,
+    uSunDir: skyUniforms.uSunDir,
+    uSunColor: skyUniforms.uSunColor
+  };
+
+  const oceanGeo = new THREE.PlaneGeometry(260, 220, 150, 150);
+  oceanGeo.rotateX(-Math.PI / 2);
+  const oceanMat = new THREE.ShaderMaterial({
+    uniforms: oceanUniforms,
+    vertexShader: `
+      uniform float uTime;
+      uniform vec2 uPointer;
+      uniform float uTideGlow;
+      varying vec3 vWorldPos;
+      varying float vCrest;
+      varying float vPulse;
+
+      float wave(vec2 p, vec2 dir, float freq, float speed, float amp) {
+        return sin(dot(p, dir) * freq + uTime * speed) * amp;
+      }
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vec2 p = wp.xz;
+        float h = 0.0;
+        h += wave(p, normalize(vec2(0.3, 1.0)), 0.22, 1.4, 0.55);
+        h += wave(p, normalize(vec2(-0.5, 0.8)), 0.35, 1.9, 0.32);
+        h += wave(p, normalize(vec2(0.8, 0.4)), 0.55, 2.3, 0.16);
+        h += wave(p, normalize(vec2(-0.2, -0.9)), 0.85, 2.8, 0.08);
+
+        // Intuitive ripple swell radiating from user's sweeping cursor/gesture!
+        float d = length(p - uPointer);
+        float rip = sin(d * 1.15 - uTime * 5.2) * exp(-d * 0.085) * (0.45 + uTideGlow * 0.55);
+        h += rip;
+
+        wp.y += h;
+        vWorldPos = wp.xyz;
+        vCrest = smoothstep(0.25, 0.95, h);
+        vPulse = exp(-d * 0.075);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uSkyTop;
+      uniform vec3 uSkyHorizon;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform float uTideGlow;
+      varying vec3 vWorldPos;
+      varying float vCrest;
+      varying float vPulse;
+      ${GLSL_NOISE}
+
+      void main() {
+        // Compute crisp analytical micro-wave normal via FBM derivative
+        vec2 uv = vWorldPos.xz * 0.16;
+        float eps = 0.08;
+        float h0 = fbm(uv + vec2(uTime * 0.18, uTime * 0.12));
+        float hx = fbm(uv + vec2(eps, 0.0) + vec2(uTime * 0.18, uTime * 0.12));
+        float hz = fbm(uv + vec2(0.0, eps) + vec2(uTime * 0.18, uTime * 0.12));
+        vec3 N = normalize(vec3((h0 - hx) * 2.8, 1.0, (h0 - hz) * 2.8));
+
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        vec3 R = reflect(-V, N);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+
+        // Deep marine indigo to Fresnel sky reflection
+        vec3 deepWater = vec3(0.015, 0.055, 0.12);
+        vec3 skyRefl = mix(uSkyHorizon, uSkyTop, clamp(R.y * 1.6, 0.0, 1.0));
+        vec3 col = mix(deepWater, skyRefl, clamp(fresnel * 0.9 + 0.15, 0.0, 1.0));
+
+        // Moon / Sunset specular glitter path on ocean waves
+        vec3 L = normalize(uSunDir);
+        vec3 H = normalize(L + V);
+        float spec = pow(max(dot(N, H), 0.0), 180.0);
+        col += uSunColor * spec * 2.6;
+
+        // Bioluminescent "Blue Tears" (蓝眼泪) glowing along wave crests & user sweep!
+        float bioNoise = smoothstep(0.45, 0.82, fbm(vWorldPos.xz * 0.25 - vec2(0.0, uTime * 0.25)));
+        float bio = (vCrest * 0.7 + vPulse * 1.25) * (0.28 + uTideGlow * 1.25) * (0.55 + bioNoise * 0.7);
+        vec3 bioCol = mix(vec3(0.08, 0.62, 1.0), vec3(0.55, 0.96, 1.0), bioNoise);
+        col += bioCol * bio * 0.95;
+
+        // Atmospheric horizon blend
+        float dist = length(cameraPosition - vWorldPos);
+        float fog = 1.0 - exp(-pow(dist * 0.0075, 1.7));
+        col = mix(col, uSkyHorizon, clamp(fog, 0.0, 0.96));
         gl_FragColor = vec4(col, 1.0);
       }
     `
   });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(260, 32, 24), skyMat);
-  scene.add(skyDome);
+  const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+  oceanMesh.position.set(0, 0, -70);
+  gAct1.add(oceanMesh);
 
-  // Dynamic Scene Lighting
-  const hemiLight = new THREE.HemisphereLight(0x9cb4ff, 0x261d30, 0.9);
-  scene.add(hemiLight);
-  const sunLight = new THREE.DirectionalLight(0xffd2a6, 1.25);
-  sunLight.position.set(20, 28, -30);
-  scene.add(sunLight);
+  // ==================== 9. ACT 2: TEN THOUSAND VALLEY LIGHTS & 15-CITY CONSTELLATION ====================
+  const gAct2 = new THREE.Group();
+  gAct2.visible = false;
+  scene.add(gAct2);
 
-  // ==================== 5. CONTINUOUS 3D CHAPTER ANCHORS ====================
-  const ACT_Z = [0, -95, -195, -305];
-  const ACT_THEMES = [
-    { top: 0x13193b, mid: 0x4c3a6e, hor: 0xeb9878, fog: 0x1b1e3a, fogD: 0.015, sun: 0xffcfa3 }, // Act 0: Twilight Meadow
-    { top: 0x183047, mid: 0x45737d, hor: 0xe8c79b, fog: 0x223847, fogD: 0.013, sun: 0xffe4b8 }, // Act 1: Waterfall Canyon
-    { top: 0x050816, mid: 0x121c42, hor: 0x2a3566, fog: 0x090e24, fogD: 0.008, sun: 0x9cb8ff }, // Act 2: Milky Way Lake
-    { top: 0x3b2c5c, mid: 0xb85e68, hor: 0xffc478, fog: 0x8a525e, fogD: 0.009, sun: 0xffd58c }  // Act 3: Golden Sunset Clouds
-  ];
-
-  const app = {
-    started: false,
-    act: 0,
-    camPos: new THREE.Vector3(0, 3.6, 12),
-    camTargetPos: new THREE.Vector3(0, 3.6, 12),
-    camLook: new THREE.Vector3(0, 2.5, -10),
-    camTargetLook: new THREE.Vector3(0, 2.5, -10),
-    hand: {
-      nx: 0.5, ny: 0.62, tnx: 0.5, tny: 0.62,
-      vx: 0, vy: 0, pinch: false, pinchLerp: 0,
-      camActive: false, landmarks: null,
-      worldPos: new THREE.Vector3(0, 2.2, 6)
-    },
-    act0: { caught: 0, target: 5, held: -1, fireflies: [] },
-    act1: { rainbowCharge: 0, bridgeCount: 0, targetBridge: 7, bridgeDone: false, completed: false },
-    act2: { lanternsLit: 0, targetLanterns: 3, skips: 0, charging: null, lanterns: [], ripples: [] },
-    act3: { ringsPassed: 0, targetRings: 5, completed: false, planePos: new THREE.Vector3(0, 12, -305), rings: [], trail: [] },
-    bursts: []
-  };
-
-  // ==================== 6. REAL-TIME 3D SCULPTURAL FIRST-PERSON HAND ====================
-  const handGroup = new THREE.Group();
-  const handMat = new THREE.MeshStandardMaterial({
-    color: 0xfff0d4,
-    emissive: 0xf7c978,
-    emissiveIntensity: 0.55,
-    roughness: 0.25,
-    metalness: 0.1,
-    transparent: true,
-    opacity: 0.72
-  });
-  const palmMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), handMat);
-  palmMesh.scale.set(1.05, 0.42, 1.15);
-  handGroup.add(palmMesh);
-
-  // Wrist graceful fade
-  const wristMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.75, 16), handMat);
-  wristMesh.rotation.x = Math.PI / 2;
-  wristMesh.position.set(0, -0.04, 0.55);
-  handGroup.add(wristMesh);
-
-  // 5 Articulated 3D Fingers (each with base pivot + 2 phalanges for organic pinch curl!)
-  const fingers = [];
-  const fingerSpecs = [
-    { x: -0.34, z: 0.06, len: 0.44, rotY: 0.55, isThumb: true },
-    { x: -0.22, z: -0.28, len: 0.58, rotY: 0.14 },
-    { x: -0.04, z: -0.33, len: 0.64, rotY: 0.02 },
-    { x:  0.14, z: -0.30, len: 0.58, rotY: -0.08 },
-    { x:  0.29, z: -0.20, len: 0.46, rotY: -0.20 }
-  ];
-  fingerSpecs.forEach(sp => {
-    const pivot = new THREE.Group();
-    pivot.position.set(sp.x, 0.02, sp.z);
-    pivot.rotation.y = sp.rotY;
-    const seg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, sp.len * 0.56, 12), handMat);
-    seg1.rotation.x = Math.PI / 2;
-    seg1.position.z = -sp.len * 0.28;
-    pivot.add(seg1);
-
-    const tipPivot = new THREE.Group();
-    tipPivot.position.z = -sp.len * 0.55;
-    const seg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.055, sp.len * 0.48, 12), handMat);
-    seg2.rotation.x = Math.PI / 2;
-    seg2.position.z = -sp.len * 0.24;
-    tipPivot.add(seg2);
-    const tipBall = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), handMat);
-    tipBall.position.z = -sp.len * 0.48;
-    tipPivot.add(tipBall);
-
-    pivot.add(tipPivot);
-    handGroup.add(pivot);
-    fingers.push({ pivot, tipPivot, isThumb: !!sp.isThumb });
-  });
-
-  // Warm Real-Time PointLight inside the First-Person Palm!
-  const handLight = new THREE.PointLight(0xffd996, 2.2, 16, 1.5);
-  handLight.position.set(0, 0.25, -0.2);
-  handGroup.add(handLight);
-
-  const handAura = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: TEX_GOLD_GLOW, color: 0xffe4ad, transparent: true, opacity: 0.62,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  }));
-  handAura.scale.set(1.8, 1.8, 1);
-  handGroup.add(handAura);
-  scene.add(handGroup);
-
-  // ==================== 7. BUILD 3D CHAPTER I: TWILIGHT FIREFLY RIVER VALLEY (Z = 0) ====================
-  const act0Group = new THREE.Group();
-  scene.add(act0Group);
-
-  // Rolling 3D Twilight Meadow Banks (left & right)
-  const meadowMat = new THREE.MeshStandardMaterial({ color: 0x203530, roughness: 0.92, metalness: 0.05 });
-  const bankGeo = new THREE.PlaneGeometry(55, 70, 28, 28);
-  bankGeo.rotateX(-Math.PI / 2);
-  const bPos = bankGeo.attributes.position;
-  for (let i = 0; i < bPos.count; i++) {
-    const x = bPos.getX(i), z = bPos.getZ(i);
-    const valley = Math.min(1, Math.max(0, (Math.abs(x) - 5.5) / 14));
-    const hill = valley * (2.6 + Math.sin(x * 0.22) * 1.2 + Math.cos(z * 0.18) * 1.1);
-    bPos.setY(i, hill - 0.6);
-  }
-  bankGeo.computeVertexNormals();
-  const meadowMesh = new THREE.Mesh(bankGeo, meadowMat);
-  meadowMesh.position.set(0, 0, -10);
-  act0Group.add(meadowMesh);
-
-  // Shimmering 3D River Surface (animated vertex ripples)
-  const riverGeo = new THREE.PlaneGeometry(16, 75, 24, 36);
-  riverGeo.rotateX(-Math.PI / 2);
-  const riverMat = new THREE.MeshStandardMaterial({
-    color: 0x2d486e, emissive: 0x16223d, emissiveIntensity: 0.45,
-    roughness: 0.14, metalness: 0.72
-  });
-  const riverMesh = new THREE.Mesh(riverGeo, riverMat);
-  riverMesh.position.set(0, 0.05, -12);
-  act0Group.add(riverMesh);
-
-  // Distant Glowing Town Lights along horizon
-  const townPts = [];
-  for (let i = 0; i < 65; i++) {
-    townPts.push((Math.random() - 0.5) * 46, 0.9 + Math.random() * 1.8, -36 - Math.random() * 12);
-  }
-  const townGeo = new THREE.BufferGeometry();
-  townGeo.setAttribute('position', new THREE.Float32BufferAttribute(townPts, 3));
-  const townLights = new THREE.Points(townGeo, new THREE.PointsMaterial({
-    size: 0.7, map: TEX_GOLD_GLOW, transparent: true, opacity: 0.85,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  }));
-  act0Group.add(townLights);
-
-  // 3D Foreground Translucent Glass Star Jar (on right side of camera view)
-  const jarGroup = new THREE.Group();
-  jarGroup.position.set(3.2, 1.5, 4.4);
-  const jarGlass = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.68, 0.74, 1.55, 24, 1, true),
-    new THREE.MeshStandardMaterial({
-      color: 0xfff5e0, emissive: 0xffd584, emissiveIntensity: 0.15,
-      roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.34, side: THREE.DoubleSide
+  // Reuse realistic FBM valley geometry with dark midnight silhouette
+  const nightValley = new THREE.Mesh(
+    mGeo,
+    new THREE.ShaderMaterial({
+      uniforms: { uFogColor: skyUniforms.uHorizonColor },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uFogColor;
+        varying vec3 vWorldPos;
+        void main() {
+          float dist = length(cameraPosition - vWorldPos);
+          float fog = 1.0 - exp(-pow(dist * 0.0085, 1.6));
+          vec3 col = mix(vec3(0.02, 0.03, 0.07), uFogColor * 0.85, clamp(fog, 0.0, 0.94));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
     })
   );
-  jarGroup.add(jarGlass);
-  const jarRim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.68, 0.045, 10, 28),
-    new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xf7d080, emissiveIntensity: 0.4, roughness: 0.2 })
-  );
-  jarRim.rotation.x = Math.PI / 2; jarRim.position.y = 0.78;
-  jarGroup.add(jarRim);
-  const jarBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.74, 0.74, 0.08, 24),
-    new THREE.MeshStandardMaterial({ color: 0xffeacc, transparent: true, opacity: 0.45 })
-  );
-  jarBase.position.y = -0.78;
-  jarGroup.add(jarBase);
-  const jarLight = new THREE.PointLight(0xffd780, 0.6, 10);
-  jarGroup.add(jarLight);
-  act0Group.add(jarGroup);
+  nightValley.position.set(0, -4, -65);
+  gAct2.add(nightValley);
 
-  // 24 Real 3D Volumetric Fireflies
-  for (let i = 0; i < 24; i++) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: TEX_GOLD_GLOW, color: 0xffee99, transparent: true, opacity: 0.95,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    }));
-    const sc = 0.42 + Math.random() * 0.28;
-    sp.scale.set(sc, sc, 1);
-    const fx = (Math.random() - 0.5) * 9.2;
-    const fy = 1.4 + Math.random() * 3.4;
-    const fz = 1.5 + Math.random() * 4.5;
-    sp.position.set(fx, fy, fz);
-    act0Group.add(sp);
-    app.act0.fireflies.push({
-      sprite: sp, base: new THREE.Vector3(fx, fy, fz),
-      phase: Math.random() * Math.PI * 2, inJar: false
-    });
+  // 4,200 Warm Terraced Village & City Lights draped naturally across the 3D mountain slopes!
+  const vLightCount = 4200;
+  const vPos = new Float32Array(vLightCount * 3);
+  const vThreshold = new Float32Array(vLightCount);
+  const vColors = new Float32Array(vLightCount * 3);
+  const warmPalette = [new THREE.Color(0xffcf7a), new THREE.Color(0xffaa52), new THREE.Color(0xffe9b5), new THREE.Color(0xff925c)];
+  for (let i = 0; i < vLightCount; i++) {
+    const x = (Math.random() - 0.5) * 160;
+    const z = -15 - Math.random() * 140;
+    const y = buildFBMHeight(x, z + 65) - 3.6;
+    vPos[i * 3] = x; vPos[i * 3 + 1] = y; vPos[i * 3 + 2] = z;
+    // Cascade wave threshold from near-center outward
+    vThreshold[i] = Math.min(0.98, (Math.hypot(x * 0.65, z + 35) / 115) * 0.85 + Math.random() * 0.15);
+    const wc = warmPalette[i % warmPalette.length];
+    vColors[i * 3] = wc.r; vColors[i * 3 + 1] = wc.g; vColors[i * 3 + 2] = wc.b;
   }
-
-  // ==================== 8. BUILD 3D CHAPTER II: WATERFALL CANYON & STARLIGHT BRIDGE (Z = -95) ====================
-  const act1Group = new THREE.Group();
-  act1Group.position.set(0, 0, ACT_Z[1]);
-  scene.add(act1Group);
-
-  // Towering 3D Terraced Canyon Cliffs
-  const cliffMat = new THREE.MeshStandardMaterial({ color: 0x45585e, roughness: 0.88 });
-  const cliffL = new THREE.Mesh(new THREE.CylinderGeometry(7, 11, 22, 7), cliffMat);
-  cliffL.position.set(-10.5, 8, -4);
-  act1Group.add(cliffL);
-  const cliffR = new THREE.Mesh(new THREE.CylinderGeometry(8, 12, 20, 7), cliffMat);
-  cliffR.position.set(11.5, 7, -5);
-  act1Group.add(cliffR);
-
-  // Golden 3D Ginkgo Trees on the Canyon Banks!
-  function makeGinkgoTree(x, y, z, scale = 1) {
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c3e26, roughness: 0.9 }));
-    trunk.position.y = 1.6; g.add(trunk);
-    const crownMat = new THREE.MeshStandardMaterial({ color: 0xf6c954, emissive: 0xc28118, emissiveIntensity: 0.25, roughness: 0.75 });
-    [ [0, 3.4, 0, 1.5], [-0.9, 2.9, 0.4, 1.05], [0.9, 3.0, -0.3, 1.1] ].forEach(c => {
-      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(c[3], 1), crownMat);
-      m.position.set(c[0], c[1], c[2]); g.add(m);
-    });
-    g.position.set(x, y, z); g.scale.setScalar(scale);
-    return g;
-  }
-  act1Group.add(makeGinkgoTree(-6.2, 0.4, 3.5, 1.15));
-  act1Group.add(makeGinkgoTree(6.8, 0.4, 2.5, 1.25));
-  act1Group.add(makeGinkgoTree(8.4, 1.2, -3.5, 1.0));
-
-  // Turquoise Canyon River Pool
-  const poolMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(34, 48),
-    new THREE.MeshStandardMaterial({ color: 0x1c758a, emissive: 0x0b3545, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.65 })
-  );
-  poolMesh.rotation.x = -Math.PI / 2;
-  act1Group.add(poolMesh);
-
-  // 3D Cascading Waterfall Particles (450 real 3D droplets deflected by player's 3D hand!)
-  const wfCount = 450;
-  const wfPos = new Float32Array(wfCount * 3);
-  const wfVel = [];
-  for (let i = 0; i < wfCount; i++) {
-    const x = -3.8 + (Math.random() - 0.5) * 3.4;
-    const y = Math.random() * 11;
-    const z = 2.6 + (Math.random() - 0.5) * 1.4;
-    wfPos[i * 3] = x; wfPos[i * 3 + 1] = y; wfPos[i * 3 + 2] = z;
-    wfVel.push({ vx: (Math.random() - 0.5) * 0.4, vy: -5.5 - Math.random() * 3.5, vz: (Math.random() - 0.5) * 0.4 });
-  }
-  const wfGeo = new THREE.BufferGeometry();
-  wfGeo.setAttribute('position', new THREE.BufferAttribute(wfPos, 3));
-  const wfPoints = new THREE.Points(wfGeo, new THREE.PointsMaterial({
-    size: 0.55, map: TEX_CYAN_GLOW, color: 0xcff6ff, transparent: true, opacity: 0.85,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  }));
-  act1Group.add(wfPoints);
-
-  // Luminous 3D Waterfall Rainbow Arc (appears as you deflect mist with your hand!)
-  const rainbowMat = new THREE.MeshBasicMaterial({
-    color: 0xffe4a8, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
-  });
-  const rainbowArc = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.22, 8, 40, Math.PI), rainbowMat);
-  rainbowArc.position.set(-2.5, 1.4, 2.2);
-  act1Group.add(rainbowArc);
-
-  // 7 Glowing 3D Starlight Bridge Planks (materialized by sweeping your 3D hand across the river!)
-  const bridgePlanks = [];
-  for (let i = 0; i < 7; i++) {
-    const plank = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 0.14, 1.9),
-      new THREE.MeshStandardMaterial({
-        color: 0xffe8b0, emissive: 0xf7b955, emissiveIntensity: 0.75,
-        transparent: true, opacity: 0.12, roughness: 0.2
-      })
-    );
-    const t = i / 6;
-    plank.position.set(-4.2 + t * 8.4, 0.65 + Math.sin(t * Math.PI) * 0.9, 4.2);
-    plank.userData = { built: false };
-    act1Group.add(plank);
-    bridgePlanks.push(plank);
-  }
-
-  // ==================== 9. BUILD 3D CHAPTER III: SUMMER MILKY WAY MIRROR LAKE (Z = -195) ====================
-  const act2Group = new THREE.Group();
-  act2Group.position.set(0, 0, ACT_Z[2]);
-  scene.add(act2Group);
-
-  // Vast Mirror-Still 3D Midnight Lake
-  const lakeMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(140, 120),
-    new THREE.MeshStandardMaterial({
-      color: 0x0a132c, emissive: 0x0a1536, emissiveIntensity: 0.5,
-      roughness: 0.06, metalness: 0.88
-    })
-  );
-  lakeMesh.rotation.x = -Math.PI / 2;
-  act2Group.add(lakeMesh);
-
-  // 10,000-Particle Real 3D Summer Milky Way Arch overhead!
-  const mwCount = 9000;
-  const mwPos = new Float32Array(mwCount * 3);
-  const mwCol = new Float32Array(mwCount * 3);
-  const c1 = new THREE.Color(0x9ecaff), c2 = new THREE.Color(0xffdba8), c3 = new THREE.Color(0xdcb4ff);
-  for (let i = 0; i < mwCount; i++) {
-    const u = (Math.random() - 0.5) * 2.2;
-    const bandSpread = (Math.random() + Math.random() - 1) * 14;
-    const angle = u * 1.1;
-    const rad = 58 + Math.random() * 18;
-    const x = Math.sin(angle) * rad + bandSpread * 0.6;
-    const y = Math.cos(angle) * rad * 0.62 + 8 + (Math.random() - 0.5) * 12;
-    const z = -22 + bandSpread * 1.4 - Math.abs(u) * 18;
-    mwPos[i * 3] = x; mwPos[i * 3 + 1] = Math.max(2, y); mwPos[i * 3 + 2] = z;
-    const col = Math.random() < 0.35 ? c2 : (Math.random() < 0.5 ? c1 : c3);
-    mwCol[i * 3] = col.r; mwCol[i * 3 + 1] = col.g; mwCol[i * 3 + 2] = col.b;
-  }
-  const mwGeo = new THREE.BufferGeometry();
-  mwGeo.setAttribute('position', new THREE.BufferAttribute(mwPos, 3));
-  mwGeo.setAttribute('color', new THREE.BufferAttribute(mwCol, 3));
-  const milkyWayPoints = new THREE.Points(mwGeo, new THREE.PointsMaterial({
-    size: 0.58, map: TEX_GOLD_GLOW, vertexColors: true, transparent: true, opacity: 0.9,
-    blending: THREE.AdditiveBlending, depthWrite: false
-  }));
-  act2Group.add(milkyWayPoints);
-
-  // Distant Mountain Ring Silhouettes around Lake
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI - Math.PI * 0.5;
-    const m = new THREE.Mesh(
-      new THREE.ConeGeometry(12 + Math.random() * 10, 14 + Math.random() * 14, 5),
-      new THREE.MeshStandardMaterial({ color: 0x0b1024, roughness: 0.95 })
-    );
-    m.position.set(Math.sin(a) * 58, 5, -Math.cos(a) * 46 - 8);
-    act2Group.add(m);
-  }
-
-  function create3DLantern(pos) {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.30, 0.95, 12),
-      new THREE.MeshStandardMaterial({
-        color: 0xffb85c, emissive: 0xff8c2b, emissiveIntensity: 1.2,
-        transparent: true, opacity: 0.92, roughness: 0.4
-      })
-    );
-    g.add(body);
-    const core = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: TEX_GOLD_GLOW, color: 0xffe49c, transparent: true, opacity: 0.9,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    }));
-    core.scale.set(2.4, 2.4, 1);
-    g.add(core);
-    const pt = new THREE.PointLight(0xffb454, 1.5, 14);
-    g.add(pt);
-    g.position.copy(pos);
-    act2Group.add(g);
-    return g;
-  }
-
-  // ==================== 10. BUILD 3D CHAPTER IV: GOLDEN SUNSET CLOUD SEA & PAPER AIRPLANE (Z = -305) ====================
-  const act3Group = new THREE.Group();
-  act3Group.position.set(0, 10, ACT_Z[3]);
-  scene.add(act3Group);
-
-  // Volumetric-feel 3D Golden Sunset Cloud Sea
-  const cloudSprites = [];
-  for (let i = 0; i < 65; i++) {
-    const cs = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: TEX_CLOUD, color: i % 2 === 0 ? 0xffd2a6 : 0xffb49a,
-      transparent: true, opacity: 0.52, depthWrite: false
-    }));
-    const s = 10 + Math.random() * 16;
-    cs.scale.set(s * 1.6, s * 0.85, 1);
-    cs.position.set((Math.random() - 0.5) * 62, -7 + (Math.random() - 0.5) * 7, -Math.random() * 90 + 18);
-    act3Group.add(cs);
-    cloudSprites.push(cs);
-  }
-
-  // Crisp 3D Folded Origami Paper Airplane!
-  const planeGroup = new THREE.Group();
-  const paperMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe2b5, emissiveIntensity: 0.35, roughness: 0.3, side: THREE.DoubleSide });
-  const wingGeo = new THREE.BufferGeometry();
-  wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, -1.4,   -0.95, 0.08, 0.7,   -0.12, -0.05, 0.55,
-    0, 0, -1.4,    0.12, -0.05, 0.55,  0.95, 0.08, 0.7,
-    0, 0, -1.4,   -0.12, -0.05, 0.55,  0, -0.32, 0.5,
-    0, 0, -1.4,    0, -0.32, 0.5,      0.12, -0.05, 0.55
-  ], 3));
-  wingGeo.computeVertexNormals();
-  planeGroup.add(new THREE.Mesh(wingGeo, paperMat));
-  const planeGlow = new THREE.PointLight(0xffe09c, 1.4, 10);
-  planeGroup.add(planeGlow);
-  planeGroup.position.set(0, 2.2, 5.5);
-  act3Group.add(planeGroup);
-
-  // 5 Glowing 3D Golden Memory Rings floating in the cloud sea!
-  const ringOffsets = [
-    { x: -1.8, y: 2.8, z: -18, city: CITIES[10] },
-    { x:  2.2, y: 1.8, z: -36, city: CITIES[11] },
-    { x: -2.0, y: 3.4, z: -54, city: CITIES[12] },
-    { x:  1.8, y: 2.0, z: -72, city: CITIES[13] },
-    { x:  0.0, y: 2.8, z: -90, city: CITIES[14] }
-  ];
-  ringOffsets.forEach(ro => {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.1, 0.09, 12, 42),
-      new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xf7b955, emissiveIntensity: 1.2, roughness: 0.2 })
-    );
-    ring.position.set(ro.x, ro.y, ro.z);
-    act3Group.add(ring);
-    app.act3.rings.push({ mesh: ring, city: ro.city, passed: false, baseZ: ro.z });
-  });
-
-  // ==================== 11. 3D SPARKLE & DOUBLE-HEART FIREWORK SYSTEM ====================
-  function spawn3DBurst(worldPos, colorHex, count = 28, heart = false) {
-    for (let i = 0; i < count; i++) {
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: heart && i % 2 === 0 ? TEX_ROSE_GLOW : TEX_GOLD_GLOW,
-        color: colorHex, transparent: true, opacity: 1,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      sp.scale.set(0.55, 0.55, 1);
-      sp.position.copy(worldPos);
-      scene.add(sp);
-      let vx, vy, vz;
-      if (heart) {
-        const t = (i / count) * Math.PI * 2;
-        vx = (16 * Math.pow(Math.sin(t), 3)) * 0.24;
-        vy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.24;
-        vz = (Math.random() - 0.5) * 1.4;
-      } else {
-        const a = Math.random() * Math.PI * 2;
-        const el = (Math.random() - 0.3) * Math.PI;
-        const s = 1.5 + Math.random() * 3.5;
-        vx = Math.cos(a) * Math.cos(el) * s;
-        vy = Math.sin(el) * s + 1.0;
-        vz = Math.sin(a) * Math.cos(el) * s;
+  const vGeo = new THREE.BufferGeometry();
+  vGeo.setAttribute('position', new THREE.BufferAttribute(vPos, 3));
+  vGeo.setAttribute('aThreshold', new THREE.BufferAttribute(vThreshold, 1));
+  vGeo.setAttribute('color', new THREE.BufferAttribute(vColors, 3));
+  const valleyLightUniforms = { uLit: { value: 0.08 }, uTime: { value: 0 } };
+  const valleyLights = new THREE.Points(vGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: valleyLightUniforms,
+    vertexShader: `
+      attribute float aThreshold;
+      attribute vec3 color;
+      uniform float uLit;
+      uniform float uTime;
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        vColor = color;
+        float on = smoothstep(aThreshold - 0.08, aThreshold + 0.04, uLit);
+        float twinkle = 0.72 + 0.28 * sin(uTime * 3.0 + position.x * 1.7 + position.z * 0.9);
+        vAlpha = on * twinkle;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = (28.0 / max(1.0, -mv.z)) * (0.6 + on * 0.8);
+        gl_Position = projectionMatrix * mv;
       }
-      app.bursts.push({ sprite: sp, vx, vy, vz, life: 1.4 + Math.random() * 0.6, maxLife: 2.0 });
-    }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        if (vAlpha < 0.02) discard;
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.05, d) * vAlpha;
+        gl_FragColor = vec4(vColor, a);
+      }
+    `
+  }));
+  gAct2.add(valleyLights);
+
+  // 15-City Glowing Sky Constellation Line appearing as the valley lights reach full bloom!
+  const constPts = [];
+  for (let i = 0; i < 15; i++) {
+    const t = i / 14;
+    const x = -28 + t * 56;
+    const y = 24 + Math.sin(t * Math.PI * 2.2) * 6.5 + Math.cos(t * Math.PI) * 3;
+    const z = -72 - Math.sin(t * Math.PI) * 18;
+    constPts.push(new THREE.Vector3(x, y, z));
+  }
+  const constLineGeo = new THREE.BufferGeometry().setFromPoints(constPts);
+  const constLineMat = new THREE.LineBasicMaterial({ color: 0xf8dda4, transparent: true, opacity: 0 });
+  gAct2.add(new THREE.Line(constLineGeo, constLineMat));
+  const constStarGeo = new THREE.BufferGeometry().setFromPoints(constPts);
+  const constStarMat = new THREE.PointsMaterial({
+    size: 2.2, map: SOFT_TEX, color: 0xfff0c4, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  gAct2.add(new THREE.Points(constStarGeo, constStarMat));
+
+  // ==================== 10. ACT 3: REALISTIC WINTER SNOWFALL & VOLUMETRIC AURORA BOREALIS ====================
+  const gAct3 = new THREE.Group();
+  gAct3.visible = false;
+  scene.add(gAct3);
+
+  // Frozen Mirror Lake reflecting the Aurora!
+  const iceUniforms = {
+    uTime: { value: 0 },
+    uAuroraShift: { value: 0 },
+    uBloom: { value: 0 }
+  };
+  const iceLake = new THREE.Mesh(
+    new THREE.PlaneGeometry(260, 220),
+    new THREE.ShaderMaterial({
+      uniforms: iceUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uAuroraShift;
+        uniform float uBloom;
+        varying vec3 vWorldPos;
+        ${GLSL_NOISE}
+        void main() {
+          vec2 p = vWorldPos.xz * 0.045;
+          float n = fbm(p + vec2(uTime * 0.04, -uTime * 0.03));
+          float ribbon = sin(vWorldPos.x * 0.06 + n * 4.5 + uAuroraShift * 2.5);
+          float glow = smoothstep(0.2, 0.95, ribbon * 0.5 + 0.5) * 0.35;
+          vec3 aurCol = mix(vec3(0.18, 0.85, 0.72), vec3(0.95, 0.62, 0.78), uBloom);
+          vec3 ice = vec3(0.03, 0.055, 0.11) + aurCol * glow * (0.55 + uBloom * 0.6);
+          float dist = length(cameraPosition - vWorldPos);
+          float fog = 1.0 - exp(-pow(dist * 0.0075, 1.6));
+          ice = mix(ice, vec3(0.05, 0.09, 0.18), clamp(fog, 0.0, 0.95));
+          gl_FragColor = vec4(ice, 1.0);
+        }
+      `
+    })
+  );
+  iceLake.rotation.x = -Math.PI / 2;
+  iceLake.position.set(0, 0, -68);
+  gAct3.add(iceLake);
+
+  // Flowing 3D Volumetric GLSL Aurora Borealis Curtains overhead!
+  const auroraUniforms = {
+    uTime: { value: 0 },
+    uShift: { value: 0 },
+    uBloom: { value: 0 }
+  };
+  const auroraMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: auroraUniforms,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uShift;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        p.z += sin(p.x * 0.065 + uTime * 0.55 + uShift * 3.0) * 9.5;
+        p.y += cos(p.x * 0.045 - uTime * 0.4) * 2.4;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uBloom;
+      varying vec2 vUv;
+      ${GLSL_NOISE}
+      void main() {
+        float curtain = fbm(vec2(vUv.x * 6.5 + uTime * 0.08, vUv.y * 1.4 - uTime * 0.05));
+        float streaks = pow(smoothstep(0.28, 0.82, curtain), 1.4);
+        float vFade = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.22, vUv.y);
+        float hFade = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+
+        vec3 cEmerald = vec3(0.16, 0.92, 0.72);
+        vec3 cViolet  = vec3(0.45, 0.35, 0.95);
+        vec3 cRoseGold= vec3(1.0, 0.72, 0.82);
+
+        vec3 base = mix(cEmerald, cViolet, smoothstep(0.2, 0.85, vUv.y));
+        vec3 col = mix(base, cRoseGold, uBloom * 0.72);
+        float alpha = streaks * vFade * hFade * (0.55 + uBloom * 0.45);
+        if (alpha < 0.01) discard;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `
+  });
+  for (let i = 0; i < 3; i++) {
+    const aur = new THREE.Mesh(new THREE.PlaneGeometry(170, 38, 64, 12), auroraMat);
+    aur.position.set(0, 24 + i * 3, -55 - i * 18);
+    aur.rotation.y = (i - 1) * 0.18;
+    gAct3.add(aur);
   }
 
-  // ==================== 12. SMOOTH CHAPTER FLIGHT CONTROLLER ====================
+  // Soft 3D Depth-of-Field Winter Snowfall Particles
+  const snowCount = 1200;
+  const snowPos = new Float32Array(snowCount * 3);
+  for (let i = 0; i < snowCount; i++) {
+    snowPos[i * 3] = (Math.random() - 0.5) * 90;
+    snowPos[i * 3 + 1] = Math.random() * 42;
+    snowPos[i * 3 + 2] = 24 - Math.random() * 95;
+  }
+  const snowGeo = new THREE.BufferGeometry();
+  snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+  const snowPoints = new THREE.Points(snowGeo, new THREE.PointsMaterial({
+    size: 0.42, map: SOFT_TEX, color: 0xf4f9ff, transparent: true, opacity: 0.75,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  gAct3.add(snowPoints);
+
+  // ==================== 11. ACT SWITCHING & POETRY ====================
   function setPoetry(text) {
     const el = document.getElementById('poetryLine');
     el.classList.add('fading');
-    setTimeout(() => { el.textContent = text; el.classList.remove('fading'); }, 240);
+    setTimeout(() => { el.textContent = text; el.classList.remove('fading'); }, 260);
   }
-  function setGoal(text, ready = false) {
-    document.getElementById('goalPill').textContent = text;
-    document.getElementById('btnFlyNext').classList.toggle('show', ready);
+  function updateGoal(text, pct, showNext) {
+    document.getElementById('goalText').textContent = text;
+    document.getElementById('goalBar').style.width = Math.min(100, Math.round(pct * 100)) + '%';
+    document.getElementById('btnNext').classList.toggle('show', !!showNext);
   }
 
-  function flyToAct(idx) {
-    app.act = idx;
-    AudioFX.swoosh();
-    document.querySelectorAll('.chap-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.act, 10) === idx));
-    const nextBtn = document.getElementById('btnFlyNext');
-    nextBtn.classList.remove('show');
-    nextBtn.textContent = idx === 3 ? '拆开一周年信笺 💌' : '乘风飞往下一境 ✦';
+  function applyAct(idx) {
+    state.act = idx;
+    gAct0.visible = (idx === 0);
+    gAct1.visible = (idx === 1);
+    gAct2.visible = (idx === 2);
+    gAct3.visible = (idx === 3);
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.act, 10) === idx));
+    const nb = document.getElementById('btnNext');
+    nb.textContent = idx === 3 ? '拆开一周年信笺 💌' : '前往下一境 ✦';
 
     if (idx === 0) {
-      app.camTargetPos.set(0, 3.4, ACT_Z[0] + 10.5);
-      app.camTargetLook.set(0, 2.2, ACT_Z[0] - 8);
-      setGoal(`✦ 伸手捧起 5 只暮色萤火放进右侧星光玻璃瓶 (${Math.min(5, app.act0.caught)}/5)`, app.act0.caught >= 5);
-      setPoetry('暮色漫过河谷，你的手正停在微风里——按住并捧起发光的萤火，放进右侧星光瓶吧。');
-      document.getElementById('hintLine').textContent = '第一人称 3D：移动手掌靠近萤火并按住左键（或摄像头捏合）捧住，移至右侧玻璃瓶松开';
+      camera.position.set(0, 9.5, 22);
+      updateGoal('向上轻滑或抬手，拨开云海唤起新年日出', state.sunProg, state.act0Done);
+      setPoetry('2026 年 1 月 1 日，泰山之巅的风还带着微凉——向上抬起视线，把太阳从云海里托出来吧。');
+      document.getElementById('hintLine').textContent = '直觉操作：向上移动鼠标/手指（或隔空抬手），唤醒泰山拂晓日出';
     } else if (idx === 1) {
-      app.camTargetPos.set(0, 3.6, ACT_Z[1] + 12.0);
-      app.camTargetLook.set(0, 2.6, ACT_Z[1] - 4);
-      setGoal(`✦ 伸手挡住瀑布水雾唤醒彩虹，并在河面轻扫铺就 7 块星光石桥 (${app.act1.bridgeCount}/7)`, app.act1.completed);
-      setPoetry('飞越雾谷——把手掌伸入左侧瀑布折射水雾彩虹，再横扫水面点亮跨越山海的星光桥。');
-      document.getElementById('hintLine').textContent = '第一人称 3D：将 3D 光手停在左侧瀑布中折射彩虹，随后横向滑过水面点亮全部 7 块星光桥';
+      camera.position.set(0, 4.2, 18);
+      updateGoal('左右轻抚海面，激起阿那亚与都江堰的蓝眼泪潮汐', state.tideEnergy, state.act1Done);
+      setPoetry('夜潮涌向海岸，凭直觉在海面轻轻拂动——看那些只属于我们的蓝眼泪在浪尖亮起。');
+      document.getElementById('hintLine').textContent = '直觉操作：左右轻扫海面（或隔空挥手），掀起发光的蓝眼泪海浪';
     } else if (idx === 2) {
-      app.camTargetPos.set(0, 3.2, ACT_Z[2] + 13.0);
-      app.camTargetLook.set(0, 4.5, ACT_Z[2] - 25);
-      setGoal(`✦ 长按点亮并放飞 3 盏孔明灯 (${Math.min(3, app.act2.lanternsLit)}/3) · 轻扫湖面可打水漂`, app.act2.lanternsLit >= 3);
-      setPoetry('夏日银河倒映在镜湖上。低拂水面打出发光水漂，或长按蓄光托起孔明灯飞向星海。');
-      document.getElementById('hintLine').textContent = '第一人称 3D：在画面下半部左右轻扫打水漂；按住屏幕蓄能点亮 3D 孔明灯，松手升空';
+      camera.position.set(0, 14.0, 22);
+      updateGoal('横扫群山夜幕，点亮万家灯火与十五城星轨', state.villageLit, state.act2Done);
+      setPoetry('从西江千户苗寨到重庆嘉陵江——在夜色山谷间缓缓拂过，让万家灯火连成银河。');
+      document.getElementById('hintLine').textContent = '直觉操作：在山谷间自由移动（或隔空张掌滑过），逐片点亮万家灯火';
     } else if (idx === 3) {
-      app.camTargetPos.set(0, 12.6, ACT_Z[3] + 11.5);
-      app.camTargetLook.set(0, 12.2, ACT_Z[3] - 30);
-      setGoal(`✦ 操控 3D 纸飞机穿越 5 道金色云环 (${Math.min(5, app.act3.ringsPassed)}/5)`, app.act3.completed);
-      setPoetry('飞上金色夕阳云海——轻轻移动手掌牵引纸飞机，穿过承载我们回忆的五道金色光环。');
-      document.getElementById('hintLine').textContent = '第一人称 3D：上下左右移动手掌/光标，引导纸飞机穿梭于金色云海与记忆光环之间';
+      camera.position.set(0, 6.2, 20);
+      updateGoal('轻轻摆动引导极光起舞，迎来一周年初雪极光', state.auroraBloom, state.act3Done);
+      setPoetry('12 月 25 日，冰湖落雪。凭直觉牵引夜空的极光缎带，直到它染上温暖的玫瑰金。');
+      document.getElementById('hintLine').textContent = '直觉操作：左右轻摆（或隔空挥手），指挥 3D 极光在初雪夜空中绽放';
     }
   }
 
-  // ==================== 13. INPUT & OPTIONAL MEDIAPIPE 3D HAND TRACKING ====================
+  function switchAct(idx) {
+    if (state.switching || idx === state.act) return;
+    state.switching = true;
+    const veil = document.getElementById('veil');
+    veil.classList.add('active');
+    setTimeout(() => {
+      applyAct(idx);
+      setTimeout(() => {
+        veil.classList.remove('active');
+        state.switching = false;
+      }, 150);
+    }, 760);
+  }
+
+  // ==================== 12. INTUITIVE POINTER + INVISIBLE CAMERA GESTURE INPUT ====================
   window.addEventListener('pointermove', e => {
-    if (app.hand.camActive) return;
-    app.hand.tnx = e.clientX / window.innerWidth;
-    app.hand.tny = e.clientY / window.innerHeight;
+    if (state.pointer.camActive) return;
+    state.pointer.tx = e.clientX / window.innerWidth;
+    state.pointer.ty = e.clientY / window.innerHeight;
   });
   window.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, .letter-box')) return;
-    AudioFX.init();
-    if (app.hand.camActive) return;
-    app.hand.tnx = e.clientX / window.innerWidth;
-    app.hand.tny = e.clientY / window.innerHeight;
-    app.hand.pinch = true;
-    onPressStart();
-  });
-  window.addEventListener('pointerup', () => {
-    if (app.hand.camActive) return;
-    if (app.hand.pinch) { app.hand.pinch = false; onPressEnd(); }
-  });
-
-  function onPressStart() {
-    if (!app.started) return;
-    if (app.act === 0) {
-      let best = -1, bestD = 1.9;
-      app.act0.fireflies.forEach((f, i) => {
-        if (f.inJar) return;
-        const d = f.sprite.position.distanceTo(app.hand.worldPos);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      if (best >= 0) { app.act0.held = best; AudioFX.chime(app.act0.caught); }
-    } else if (app.act === 2) {
-      const localPos = app.hand.worldPos.clone().sub(act2Group.position);
-      localPos.y = Math.max(1.2, localPos.y);
-      const lMesh = create3DLantern(localPos);
-      lMesh.scale.setScalar(0.25);
-      app.act2.charging = { mesh: lMesh, charge: 0.25 };
+    if (e.target.closest('button, .letter-card')) return;
+    Sound.init();
+    state.pointer.down = true;
+    if (!state.pointer.camActive) {
+      state.pointer.tx = e.clientX / window.innerWidth;
+      state.pointer.ty = e.clientY / window.innerHeight;
     }
-  }
+  });
+  window.addEventListener('pointerup', () => { state.pointer.down = false; });
 
-  function onPressEnd() {
-    if (!app.started) return;
-    if (app.act === 0 && app.act0.held >= 0) {
-      const f = app.act0.fireflies[app.act0.held];
-      const dJar = app.hand.worldPos.distanceTo(jarGroup.position);
-      if (dJar < 2.4) {
-        f.inJar = true;
-        app.act0.caught++;
-        jarLight.intensity = 0.8 + app.act0.caught * 0.55;
-        AudioFX.chime(app.act0.caught);
-        spawn3DBurst(jarGroup.position, 0xffe494, 24, false);
-        const c = CITIES[Math.min(4, app.act0.caught - 1)];
-        setPoetry(`✨「${c.name} · ${c.date}」${c.line}`);
-        const done = app.act0.caught >= app.act0.target;
-        setGoal(`✦ 伸手捧起 5 只暮色萤火放进右侧星光玻璃瓶 (${Math.min(5, app.act0.caught)}/5)`, done);
-        if (done) {
-          AudioFX.fanfare();
-          spawn3DBurst(new THREE.Vector3(0, 3.2, 2), 0xffbfd8, 42, true);
-        }
-      }
-      app.act0.held = -1;
-    } else if (app.act === 2 && app.act2.charging) {
-      const cl = app.act2.charging;
-      app.act2.lanterns.push({
-        mesh: cl.mesh,
-        vy: 1.3 + Math.random() * 0.5,
-        sway: Math.random() * Math.PI * 2
-      });
-      app.act2.lanternsLit++;
-      AudioFX.chime(app.act2.lanternsLit + 1);
-      spawn3DBurst(app.hand.worldPos, 0xffcc70, 22, false);
-      const c = CITIES[Math.min(14, 9 + app.act2.lanternsLit)];
-      setPoetry(`🏮 孔明灯缓缓升入银河 ·「${c.name}」${c.line}`);
-      const done = app.act2.lanternsLit >= app.act2.targetLanterns;
-      setGoal(`✦ 长按点亮并放飞 3 盏孔明灯 (${Math.min(3, app.act2.lanternsLit)}/3) · 水漂 ${app.act2.skips} 次`, done);
-      if (done) {
-        AudioFX.fanfare();
-        spawn3DBurst(new THREE.Vector3(0, 5.5, ACT_Z[2] - 4), 0xffbfd8, 46, true);
-      }
-      app.act2.charging = null;
-    }
-  }
-
-  // Optional MediaPipe Hands Loader
   const MP_CDNS = [
     'https://cdn.jsdmirror.com/npm/@mediapipe/hands@0.4.1675469240',
     'https://fastly.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
     'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240',
     'https://unpkg.com/@mediapipe/hands@0.4.1675469240'
   ];
-  let mpHands = null, camStream = null, prevPinch = false;
-
+  let mpHands = null, camStream = null;
   function loadScript(url) {
     return new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = url; s.async = true;
@@ -993,304 +1072,210 @@
       document.head.appendChild(s);
     });
   }
-
   async function toggleCamera() {
     const btn = document.getElementById('btnCam');
     const pip = document.getElementById('camPip');
-    const st = document.getElementById('camStatus');
-
-    if (app.hand.camActive) {
-      app.hand.camActive = false; app.hand.landmarks = null;
+    const tag = document.getElementById('camTag');
+    if (state.pointer.camActive) {
+      state.pointer.camActive = false;
       btn.classList.remove('active'); pip.classList.remove('active');
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setPoetry('当前环境不支持摄像头，已为你保持丝滑的 3D 第一人称光手操控。');
+      setPoetry('当前环境不支持摄像头，直接移动鼠标或触控即可流畅体验。');
       return;
     }
-    btn.classList.add('active'); pip.classList.add('active'); st.textContent = '开启摄像头...';
+    btn.classList.add('active'); pip.classList.add('active'); tag.textContent = '开启镜头...';
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' } });
       const v = document.getElementById('camVideo');
       v.srcObject = camStream; await v.play();
       let base = null;
       if (!window.Hands) {
-        st.textContent = '加载手势引擎...';
+        tag.textContent = '加载感应...';
         for (const c of MP_CDNS) {
           try { await loadScript(c + '/hands.js'); if (window.Hands) { base = c; break; } } catch (e) {}
         }
       } else base = MP_CDNS[0];
       if (!window.Hands || !base) throw new Error('CDN timeout');
-
       if (!mpHands) {
         mpHands = new window.Hands({ locateFile: f => `${base}/${f}` });
         mpHands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.55 });
         mpHands.onResults(res => {
           if (!res.multiHandLandmarks || !res.multiHandLandmarks.length) {
-            st.textContent = '请将手伸入镜头'; return;
+            tag.textContent = '请隔空挥手'; return;
           }
           const lm = res.multiHandLandmarks[0];
-          app.hand.tnx = 1 - lm[9].x;
-          app.hand.tny = lm[9].y;
-          const pDist = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
-          const isP = pDist < 0.068;
-          app.hand.pinch = isP;
-          st.textContent = isP ? '👌 捏合抓取中' : '🖐 张掌 3D 互动';
-          if (isP && !prevPinch) onPressStart();
-          if (!isP && prevPinch) onPressEnd();
-          prevPinch = isP;
+          state.pointer.tx = 1 - lm[9].x;
+          state.pointer.ty = lm[9].y;
+          tag.textContent = '✦ 隔空感应中';
         });
       }
-      app.hand.camActive = true; st.textContent = '3D 手势追踪已就绪';
+      state.pointer.camActive = true; tag.textContent = '✦ 隔空感应中';
       const pump = async () => {
-        if (!app.hand.camActive) return;
+        if (!state.pointer.camActive) return;
         try { if (v.readyState >= 2) await mpHands.send({ image: v }); } catch (e) {}
         requestAnimationFrame(pump);
       };
       requestAnimationFrame(pump);
     } catch (e) {
-      app.hand.camActive = false; btn.classList.remove('active'); pip.classList.remove('active');
+      state.pointer.camActive = false; btn.classList.remove('active'); pip.classList.remove('active');
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-      setPoetry('未开启摄像头，直接用鼠标或触控即可体验完整 3D 第一人称手掌交互。');
+      setPoetry('未开启摄像头，直接用鼠标或触控即可体验无遮挡的 3D 视界。');
     }
   }
 
-  // ==================== 14. MAIN 60FPS 3D RENDER LOOP ====================
-  const tmpColor = new THREE.Color();
+  // ==================== 13. MAIN 60FPS CINEMA LOOP ====================
   const clock = new THREE.Clock();
+  const cTmp1 = new THREE.Color(), cTmp2 = new THREE.Color(), cTmp3 = new THREE.Color();
 
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, clock.getDelta());
     const t = clock.elapsedTime;
 
-    // 1. Silky-smooth 3D Camera Flight & Subtle First-Person Head Breathing/Look
-    const ease = Math.min(1, dt * 2.6);
-    app.camPos.lerp(app.camTargetPos, ease);
-    app.camLook.lerp(app.camTargetLook, ease);
+    // Silky damped pointer / invisible gesture motion
+    const px = state.pointer.x, py = state.pointer.y;
+    state.pointer.x += (state.pointer.tx - state.pointer.x) * Math.min(1, dt * 7);
+    state.pointer.y += (state.pointer.ty - state.pointer.y) * Math.min(1, dt * 7);
+    state.pointer.vx = state.pointer.x - px;
+    state.pointer.vy = state.pointer.y - py;
+    const speed = Math.hypot(state.pointer.vx, state.pointer.vy);
 
-    const swayX = Math.sin(t * 0.65) * 0.14 + (app.hand.nx - 0.5) * 1.1;
-    const swayY = Math.cos(t * 0.5) * 0.09 - (app.hand.ny - 0.5) * 0.6;
-    camera.position.set(app.camPos.x + swayX * 0.45, app.camPos.y + swayY * 0.35, app.camPos.z);
-    camera.lookAt(app.camLook.x + swayX * 1.35, app.camLook.y + swayY * 0.9, app.camLook.z);
+    // Subtle organic first-person head-look parallax
+    const lookX = (state.pointer.x - 0.5) * 14.0 + Math.sin(t * 0.35) * 0.8;
+    const lookY = (0.5 - state.pointer.y) * 6.5 + Math.cos(t * 0.28) * 0.4;
+
+    skyUniforms.uTime.value = t;
     skyDome.position.copy(camera.position);
 
-    // 2. Seamless Real-Time Atmosphere & Sky Color Morphing
-    const th = ACT_THEMES[app.act];
-    const lerpCol = Math.min(1, dt * 1.8);
-    skyUniforms.uTopColor.value.lerp(tmpColor.setHex(th.top), lerpCol);
-    skyUniforms.uMidColor.value.lerp(tmpColor.setHex(th.mid), lerpCol);
-    skyUniforms.uHorizonColor.value.lerp(tmpColor.setHex(th.hor), lerpCol);
-    scene.fog.color.lerp(tmpColor.setHex(th.fog), lerpCol);
-    scene.fog.density += (th.fogD - scene.fog.density) * lerpCol;
-    sunLight.color.lerp(tmpColor.setHex(th.sun), lerpCol);
+    // ==================== ACT 0: DAWN SUNRISE OVER CLOUD SEA ====================
+    if (state.act === 0) {
+      camera.lookAt(lookX * 0.75, 6.2 + lookY * 0.6, -45);
+      cloudUniforms.uTime.value = t;
 
-    // 3. Smooth Spring-Interpolated 3D First-Person Hand
-    const pnx = app.hand.nx, pny = app.hand.ny;
-    app.hand.nx += (app.hand.tnx - app.hand.nx) * Math.min(1, dt * 14);
-    app.hand.ny += (app.hand.tny - app.hand.ny) * Math.min(1, dt * 14);
-    app.hand.vx = app.hand.nx - pnx;
-    app.hand.vy = app.hand.ny - pny;
-
-    // Project normalized screen coords into 3D space 6.2 units in front of camera
-    const ndc = new THREE.Vector3(app.hand.nx * 2 - 1, -(app.hand.ny * 2 - 1), 0.5);
-    ndc.unproject(camera);
-    const dir = ndc.sub(camera.position).normalize();
-    app.hand.worldPos.copy(camera.position).add(dir.multiplyScalar(6.2));
-    handGroup.position.copy(app.hand.worldPos);
-    handGroup.quaternion.copy(camera.quaternion);
-    handGroup.rotateX(0.32 - app.hand.vy * 8);
-    handGroup.rotateZ(-app.hand.vx * 12);
-    handGroup.visible = app.started;
-
-    // Articulated 3D Finger Pinch Curl
-    const targetPinch = app.hand.pinch ? 1 : 0;
-    app.hand.pinchLerp += (targetPinch - app.hand.pinchLerp) * Math.min(1, dt * 14);
-    fingers.forEach((f, idx) => {
-      const idleWave = Math.sin(t * 2.2 + idx * 0.6) * 0.05;
-      f.pivot.rotation.x = app.hand.pinchLerp * (f.isThumb ? -0.45 : -0.78) + idleWave;
-      f.tipPivot.rotation.x = app.hand.pinchLerp * -0.85;
-    });
-    handLight.intensity = 1.8 + app.hand.pinchLerp * 1.4;
-
-    // 4. Chapter I Updates (3D Fireflies + Animated River Ripples)
-    const rPos = riverGeo.attributes.position;
-    for (let i = 0; i < rPos.count; i++) {
-      rPos.setY(i, Math.sin(t * 1.8 + rPos.getX(i) * 0.5 + rPos.getZ(i) * 0.35) * 0.08);
-    }
-    rPos.needsUpdate = true;
-
-    app.act0.fireflies.forEach((f, i) => {
-      f.phase += dt * 2.2;
-      if (f.inJar) {
-        f.sprite.position.set(
-          jarGroup.position.x + Math.sin(f.phase + i) * 0.36,
-          jarGroup.position.y + Math.cos(f.phase * 1.3 + i) * 0.42,
-          jarGroup.position.z + Math.sin(f.phase * 0.9 + i) * 0.32
-        );
-      } else if (app.act === 0 && i === app.act0.held) {
-        f.sprite.position.lerp(app.hand.worldPos, Math.min(1, dt * 18));
-      } else {
-        f.sprite.position.set(
-          f.base.x + Math.sin(f.phase * 0.8 + i) * 0.85,
-          f.base.y + Math.cos(f.phase * 1.1 + i) * 0.45,
-          f.base.z + Math.sin(f.phase * 0.6 + i) * 0.6
-        );
+      // Intuitive upward lift raises the sun organically!
+      if (state.started && (state.pointer.vy < -0.0012 || state.pointer.y < 0.36)) {
+        const boost = Math.max(0, -state.pointer.vy * 2.2) + (state.pointer.y < 0.36 ? dt * 0.14 : 0);
+        state.sunProg = Math.min(1, state.sunProg + boost);
+        if (!state.act0Done && state.sunProg >= 0.98) {
+          state.act0Done = true;
+          Sound.swell();
+          setPoetry('✨ 新年的第一缕晨光跃出云海——从天津海河到泰山之巅，我们的 365 天正式启程。');
+        }
+        updateGoal('向上轻滑或抬手，拨开云海唤起新年日出', state.sunProg, state.act0Done);
       }
-      const sc = 0.42 + 0.16 * Math.sin(f.phase * 3);
-      f.sprite.scale.set(sc, sc, 1);
-    });
 
-    // 5. Chapter II Updates (3D Waterfall Deflection + Rainbow + Starlight Bridge)
-    const handLocal1 = app.hand.worldPos.clone().sub(act1Group.position);
-    const wArr = wfGeo.attributes.position.array;
-    let hitDrops = 0;
-    for (let i = 0; i < wfCount; i++) {
-      let x = wArr[i * 3], y = wArr[i * 3 + 1], z = wArr[i * 3 + 2];
-      const v = wfVel[i];
-      y += v.vy * dt; x += v.vx * dt; z += v.vz * dt;
-      if (app.act === 1) {
-        const dx = x - handLocal1.x, dy = y - handLocal1.y, dz = z - handLocal1.z;
-        const d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 < 3.6) {
-          v.vx = dx * 3.8; v.vy = Math.abs(dy) * 2.5 + 1.2; v.vz = dz * 2.4;
-          hitDrops++;
+      const p = state.sunProg;
+      cloudUniforms.uParting.value = p;
+      skyUniforms.uSunDir.value.set(0.08, -0.04 + p * 0.34, -1.0).normalize();
+      skyUniforms.uSunIntensity.value = 0.22 + p * 1.15;
+      skyUniforms.uStarVisibility.value = Math.max(0, 1.0 - p * 1.45);
+      skyUniforms.uTopColor.value.copy(cTmp1.setHex(0x070d22)).lerp(cTmp2.setHex(0x284e88), p);
+      skyUniforms.uHorizonColor.value.copy(cTmp1.setHex(0x232242)).lerp(cTmp2.setHex(0xf2a679), Math.pow(p, 0.75));
+      skyUniforms.uSunColor.value.copy(cTmp1.setHex(0xe87b64)).lerp(cTmp2.setHex(0xffe0a6), p);
+    }
+
+    // ==================== ACT 1: BIOLUMINESCENT BLUE-TEARS OCEAN TIDE ====================
+    else if (state.act === 1) {
+      camera.lookAt(lookX * 0.85, 2.2 + lookY * 0.45, -40);
+      oceanUniforms.uTime.value = t;
+      oceanUniforms.uPointer.value.set((state.pointer.x - 0.5) * 44, -6 - (1 - state.pointer.y) * 34);
+
+      if (state.started && speed > 0.0025) {
+        state.tideEnergy = Math.min(1, state.tideEnergy + speed * 0.42);
+        if (Math.random() < 0.08) Sound.chime(Math.floor(state.tideEnergy * 6));
+        if (!state.act1Done && state.tideEnergy >= 0.98) {
+          state.act1Done = true;
+          Sound.swell();
+          setPoetry('🌊 阿那亚的海风与都江堰的蓝眼泪同时亮起——潮汐会记得每一次并肩走过的海岸。');
+        }
+        updateGoal('左右轻抚海面，激起阿那亚与都江堰的蓝眼泪潮汐', state.tideEnergy, state.act1Done);
+      }
+
+      oceanUniforms.uTideGlow.value = 0.18 + state.tideEnergy * 1.05;
+      skyUniforms.uSunDir.value.set(0.0, 0.14, -1.0).normalize();
+      skyUniforms.uSunIntensity.value = 0.55;
+      skyUniforms.uStarVisibility.value = 0.92;
+      skyUniforms.uTopColor.value.setHex(0x050a1c);
+      skyUniforms.uHorizonColor.value.copy(cTmp1.setHex(0x102242)).lerp(cTmp2.setHex(0x1c4a6b), state.tideEnergy * 0.65);
+      skyUniforms.uSunColor.value.setHex(0x9ceeff);
+    }
+
+    // ==================== ACT 2: TEN THOUSAND VALLEY LIGHTS & 15-CITY CONSTELLATION ====================
+    else if (state.act === 2) {
+      camera.lookAt(lookX * 0.9, 6.5 + lookY * 0.8, -55);
+      valleyLightUniforms.uTime.value = t;
+
+      if (state.started && speed > 0.002) {
+        state.villageLit = Math.min(1, state.villageLit + speed * 0.36);
+        if (Math.random() < 0.07) Sound.chime(Math.floor(state.villageLit * 6));
+        if (!state.act2Done && state.villageLit >= 0.98) {
+          state.act2Done = true;
+          Sound.swell();
+          setPoetry('✨ 万家灯火与 15 座城市的星轨在夜空相连——这 11,053 公里的每一步都在发光。');
+        }
+        updateGoal('横扫群山夜幕，点亮万家灯火与十五城星轨', state.villageLit, state.act2Done);
+      }
+
+      valleyLightUniforms.uLit.value = 0.08 + state.villageLit * 0.94;
+      const starOp = Math.max(0, (state.villageLit - 0.55) / 0.45);
+      constLineMat.opacity = starOp * 0.65;
+      constStarMat.opacity = starOp * 0.95;
+
+      skyUniforms.uSunDir.value.set(0, -0.3, -1).normalize();
+      skyUniforms.uSunIntensity.value = 0.0;
+      skyUniforms.uStarVisibility.value = 1.15;
+      skyUniforms.uTopColor.value.setHex(0x040714);
+      skyUniforms.uHorizonColor.value.copy(cTmp1.setHex(0x0e1428)).lerp(cTmp2.setHex(0x2a1e2e), state.villageLit * 0.7);
+    }
+
+    // ==================== ACT 3: WINTER SNOWFALL & INTERACTIVE AURORA BOREALIS ====================
+    else if (state.act === 3) {
+      camera.lookAt(lookX * 0.8, 12.0 + lookY * 0.75, -52);
+      auroraUniforms.uTime.value = t;
+      auroraUniforms.uShift.value += ((state.pointer.x - 0.5) * 1.8 - auroraUniforms.uShift.value) * Math.min(1, dt * 3.5);
+      iceUniforms.uTime.value = t;
+      iceUniforms.uAuroraShift.value = auroraUniforms.uShift.value;
+
+      if (state.started && speed > 0.002) {
+        state.auroraBloom = Math.min(1, state.auroraBloom + speed * 0.38);
+        if (Math.random() < 0.07) Sound.chime(Math.floor(state.auroraBloom * 6));
+        if (!state.act3Done && state.auroraBloom >= 0.98) {
+          state.act3Done = true;
+          Sound.swell();
+          setPoetry('❄️ 极光染上玫瑰金，12 月 25 日的一周年信笺已为你展开。');
+          setTimeout(() => document.getElementById('letterModal').classList.add('open'), 1100);
+        }
+        updateGoal('轻轻摆动引导极光起舞，迎来一周年初雪极光', state.auroraBloom, state.act3Done);
+      }
+
+      auroraUniforms.uBloom.value = state.auroraBloom;
+      iceUniforms.uBloom.value = state.auroraBloom;
+
+      // Drift 3D snowfall gently
+      const sp = snowGeo.attributes.position.array;
+      for (let i = 0; i < snowCount; i++) {
+        sp[i * 3] += (Math.sin(t * 0.7 + i) * 0.5 + (state.pointer.x - 0.5) * 2.5) * dt;
+        sp[i * 3 + 1] -= (1.4 + (i % 5) * 0.25) * dt;
+        if (sp[i * 3 + 1] < 0) {
+          sp[i * 3 + 1] = 38 + Math.random() * 6;
+          sp[i * 3] = (Math.random() - 0.5) * 90;
         }
       }
-      if (y < 0.1) {
-        x = -3.8 + (Math.random() - 0.5) * 3.4;
-        y = 10.5 + Math.random() * 1.5;
-        z = 2.6 + (Math.random() - 0.5) * 1.4;
-        v.vx = (Math.random() - 0.5) * 0.4; v.vy = -5.5 - Math.random() * 3.5; v.vz = (Math.random() - 0.5) * 0.4;
-      }
-      wArr[i * 3] = x; wArr[i * 3 + 1] = y; wArr[i * 3 + 2] = z;
-    }
-    wfGeo.attributes.position.needsUpdate = true;
+      snowGeo.attributes.position.needsUpdate = true;
 
-    if (app.act === 1) {
-      if (hitDrops > 2) {
-        app.act1.rainbowCharge = Math.min(1, app.act1.rainbowCharge + dt * 0.45);
-        if (Math.random() < 0.25) AudioFX.water();
-      }
-      rainbowMat.opacity = app.act1.rainbowCharge * 0.65;
-
-      // Check 3D Starlight Bridge Planks
-      bridgePlanks.forEach((p, idx) => {
-        if (!p.userData.built && p.position.distanceTo(handLocal1) < 2.2) {
-          p.userData.built = true;
-          p.material.opacity = 0.94;
-          app.act1.bridgeCount++;
-          AudioFX.chime(idx);
-          spawn3DBurst(p.position.clone().add(act1Group.position), 0xffe49c, 16, false);
-          const c = CITIES[5 + Math.min(4, Math.floor(idx * 0.75))];
-          setPoetry(`🌉「${c.name} · ${c.date}」${c.line}`);
-          const done = app.act1.bridgeCount >= app.act1.targetBridge;
-          if (done && !app.act1.completed) {
-            app.act1.completed = true;
-            AudioFX.fanfare();
-            spawn3DBurst(new THREE.Vector3(0, 3.2, ACT_Z[1] + 4), 0xffbfd8, 40, true);
-          }
-          setGoal(`✦ 伸手挡住瀑布水雾唤醒彩虹，并在河面轻扫铺就星光石桥 (${app.act1.bridgeCount}/7)`, app.act1.completed);
-        }
-      });
-    }
-
-    // 6. Chapter III Updates (Summer Milky Way Rotation + Lake Stone-Skipping + Rising 3D Lanterns)
-    milkyWayPoints.rotation.y = Math.sin(t * 0.05) * 0.08;
-    if (app.act === 2) {
-      if (app.act2.charging) {
-        const localH = app.hand.worldPos.clone().sub(act2Group.position);
-        localH.y = Math.max(1.2, localH.y);
-        app.act2.charging.mesh.position.lerp(localH, Math.min(1, dt * 14));
-        app.act2.charging.charge = Math.min(1.05, app.act2.charging.charge + dt * 0.85);
-        app.act2.charging.mesh.scale.setScalar(app.act2.charging.charge);
-      } else if (app.hand.ny > 0.56 && Math.abs(app.hand.vx) > 0.015 && Math.random() < 0.35) {
-        // Spawn glowing 3D water ripple ring on the mirror lake!
-        const rMesh = new THREE.Mesh(
-          new THREE.RingGeometry(0.18, 0.28, 32),
-          new THREE.MeshBasicMaterial({ color: 0x9ceeff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
-        );
-        rMesh.rotation.x = -Math.PI / 2;
-        const lp = app.hand.worldPos.clone().sub(act2Group.position);
-        rMesh.position.set(lp.x, 0.08, lp.z - 2);
-        act2Group.add(rMesh);
-        app.act2.ripples.push({ mesh: rMesh, life: 1.0 });
-        app.act2.skips++;
-        AudioFX.water();
-        setGoal(`✦ 长按点亮并放飞 3 盏孔明灯 (${Math.min(3, app.act2.lanternsLit)}/3) · 水漂 ${app.act2.skips} 次`, app.act2.lanternsLit >= 3);
-      }
-    }
-    for (let i = app.act2.ripples.length - 1; i >= 0; i--) {
-      const rp = app.act2.ripples[i];
-      rp.life -= dt * 0.75;
-      rp.mesh.scale.addScalar(dt * 8.5);
-      rp.mesh.material.opacity = Math.max(0, rp.life * 0.85);
-      if (rp.life <= 0) { act2Group.remove(rp.mesh); app.act2.ripples.splice(i, 1); }
-    }
-    app.act2.lanterns.forEach(l => {
-      l.sway += dt * 1.4;
-      l.mesh.position.y += l.vy * dt;
-      l.mesh.position.x += Math.sin(l.sway) * 0.35 * dt;
-      l.mesh.position.z -= 0.45 * dt;
-    });
-
-    // 7. Chapter IV Updates (Golden Sunset Cloud Flight + 3D Paper Airplane + Memory Rings)
-    cloudSprites.forEach(cs => {
-      cs.position.z += dt * 14;
-      if (cs.position.z > 22) cs.position.z = -72;
-    });
-    if (app.act === 3) {
-      const tx = (app.hand.nx - 0.5) * 7.5;
-      const ty = 1.0 + (1 - app.hand.ny) * 4.2;
-      const dx = tx - planeGroup.position.x;
-      const dy = ty - planeGroup.position.y;
-      planeGroup.position.x += dx * Math.min(1, dt * 6);
-      planeGroup.position.y += dy * Math.min(1, dt * 6);
-      planeGroup.rotation.z = THREE.MathUtils.clamp(-dx * 0.35, -0.55, 0.55);
-      planeGroup.rotation.x = THREE.MathUtils.clamp(dy * 0.25, -0.35, 0.35);
-
-      app.act3.rings.forEach(rg => {
-        if (rg.passed) return;
-        rg.mesh.position.z += dt * 12.5;
-        rg.mesh.rotation.z += dt * 0.8;
-        if (rg.mesh.position.z > 12) rg.mesh.position.z = -78;
-        if (Math.abs(rg.mesh.position.z - planeGroup.position.z) < 1.5 &&
-            Math.hypot(rg.mesh.position.x - planeGroup.position.x, rg.mesh.position.y - planeGroup.position.y) < 2.6) {
-          rg.passed = true;
-          rg.mesh.visible = false;
-          app.act3.ringsPassed++;
-          AudioFX.chime(app.act3.ringsPassed);
-          spawn3DBurst(planeGroup.position.clone().add(act3Group.position), 0xffe296, 30, false);
-          setPoetry(`✈️ 飞越「${rg.city.name} · ${rg.city.date}」— ${rg.city.line}`);
-          const done = app.act3.ringsPassed >= app.act3.targetRings;
-          setGoal(`✦ 操控 3D 纸飞机穿越 5 道金色云环 (${Math.min(5, app.act3.ringsPassed)}/5)`, done);
-          if (done && !app.act3.completed) {
-            app.act3.completed = true;
-            AudioFX.fanfare();
-            spawn3DBurst(planeGroup.position.clone().add(act3Group.position), 0xffbfd8, 52, true);
-            setTimeout(() => document.getElementById('letterModal').classList.add('open'), 1300);
-          }
-        }
-      });
-    }
-
-    // 8. Update 3D Sparkles & Heart Fireworks
-    for (let i = app.bursts.length - 1; i >= 0; i--) {
-      const b = app.bursts[i];
-      b.sprite.position.x += b.vx * dt;
-      b.sprite.position.y += b.vy * dt;
-      b.sprite.position.z += b.vz * dt;
-      b.vy -= 0.4 * dt;
-      b.life -= dt;
-      b.sprite.material.opacity = Math.max(0, b.life / b.maxLife);
-      if (b.life <= 0) { scene.remove(b.sprite); app.bursts.splice(i, 1); }
+      skyUniforms.uSunIntensity.value = 0.0;
+      skyUniforms.uStarVisibility.value = 1.05;
+      skyUniforms.uTopColor.value.setHex(0x040818);
+      skyUniforms.uHorizonColor.value.copy(cTmp1.setHex(0x0c1b2e)).lerp(cTmp3.setHex(0x2d1b32), state.auroraBloom * 0.65);
     }
 
     renderer.render(scene, camera);
   }
 
-  // ==================== 15. WIRE CONTROLS & RESIZE ====================
+  // ==================== 14. WIRE CONTROLS ====================
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -1298,26 +1283,25 @@
   });
 
   document.getElementById('btnStart').addEventListener('click', () => {
-    app.started = true; AudioFX.init();
+    state.started = true; Sound.init();
     document.getElementById('curtain').classList.add('hidden');
-    flyToAct(0);
   });
   document.getElementById('btnStartCam').addEventListener('click', () => {
-    app.started = true; AudioFX.init();
+    state.started = true; Sound.init();
     document.getElementById('curtain').classList.add('hidden');
-    flyToAct(0); toggleCamera();
+    toggleCamera();
   });
-  document.querySelectorAll('.chap-btn').forEach(b => {
-    b.addEventListener('click', () => { if (app.started) flyToAct(parseInt(b.dataset.act, 10)); });
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.addEventListener('click', () => switchAct(parseInt(b.dataset.act, 10)));
   });
-  document.getElementById('btnFlyNext').addEventListener('click', () => {
-    if (app.act < 3) flyToAct(app.act + 1);
+  document.getElementById('btnNext').addEventListener('click', () => {
+    if (state.act < 3) switchAct(state.act + 1);
     else document.getElementById('letterModal').classList.add('open');
   });
   document.getElementById('btnCam').addEventListener('click', toggleCamera);
   document.getElementById('btnAudio').addEventListener('click', e => {
-    AudioFX.init(); AudioFX.muted = !AudioFX.muted;
-    e.currentTarget.textContent = AudioFX.muted ? '🔇 静音' : '🔊 音乐';
+    Sound.init(); Sound.muted = !Sound.muted;
+    e.currentTarget.textContent = Sound.muted ? '🔇 静音' : '🔊 音乐';
   });
   document.getElementById('btnLetter').addEventListener('click', () => {
     document.getElementById('letterModal').classList.add('open');
@@ -1327,10 +1311,11 @@
   });
   document.getElementById('btnReplay').addEventListener('click', () => {
     document.getElementById('letterModal').classList.remove('open');
-    flyToAct(0);
+    switchAct(0);
   });
 
   window.onload = () => {
+    applyAct(0);
     animate();
   };
 })();
